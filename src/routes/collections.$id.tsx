@@ -1,5 +1,6 @@
 import { createRoute } from "../lib/route";
 import { Link } from "../lib/router";
+import { useEffect, useState } from "react";
 
 import { MovieActions } from "../components/site/movie-actions";
 import { SectionHeader, PosterPlaceholder } from "../components/site/media";
@@ -24,7 +25,7 @@ export const Route = createRoute({
         backdrop: curated.backdrop,
         poster: curated.poster,
         parts: curated.films,
-        runtime: curated.films.reduce((s, f) => s + (f.runtime ?? 120), 0),
+        runtime: curated.films.reduce((s, f) => s + (f.runtime ?? 0), 0),
         average:
           Math.round(
             (curated.films.reduce((s, f) => s + (f.rating ?? 8.0), 0) / curated.films.length) * 10,
@@ -89,6 +90,34 @@ export const Route = createRoute({
   component: CollectionDetail,
 });
 
+function CollectionPoster({ movie }: { movie: MovieCard }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [movie.poster, movie.id]);
+
+  if (!movie.poster || failed) {
+    return (
+      <PosterPlaceholder
+        title={movie.title}
+        year={movie.year}
+        genre={movie.genres?.[0] ?? movie.director}
+      />
+    );
+  }
+
+  return (
+    <img
+      src={movie.poster}
+      alt={`${movie.title} poster`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="size-full object-cover"
+    />
+  );
+}
+
 function CollectionDetail() {
   const c = Route.useLoaderData() as Awaited<ReturnType<typeof getCollection>> | null;
 
@@ -124,8 +153,12 @@ function CollectionDetail() {
           </h1>
           <div className="mt-4 flex flex-wrap gap-3 font-mono text-[0.65rem] tracking-wider text-muted-foreground">
             <span>{c.parts.length} films</span>
-            <span className="opacity-40">·</span>
-            <span>{fmtRuntime(c.runtime)} total</span>
+            {c.runtime > 0 ? (
+              <>
+                <span className="opacity-40">·</span>
+                <span>{fmtRuntime(c.runtime)} total</span>
+              </>
+            ) : null}
             <span className="opacity-40">·</span>
             <span className="text-gold">{c.average.toFixed(1)} average</span>
           </div>
@@ -148,15 +181,10 @@ function CollectionDetail() {
               <Link
                 to="/movie/$id"
                 params={{ id: String(m.id) }}
-                className="block w-20 overflow-hidden rounded-xl ring-1 ring-border/60 sm:w-full aspect-[2/3] bg-surface-2"
+                className="block w-20 overflow-hidden rounded-xl ring-1 ring-border/60 sm:w-full aspect-[2/3] bg-surface-2 transition-transform duration-300 hover:-translate-y-1"
               >
                 {m.poster ? (
-                  <img
-                    src={m.poster}
-                    alt={`${m.title} poster`}
-                    loading="lazy"
-                    className="size-full object-cover"
-                  />
+                  <CollectionPoster movie={m} />
                 ) : (
                   <PosterPlaceholder title={m.title} year={m.year} genre={m.genres?.[0] ?? m.director} />
                 )}
@@ -174,7 +202,8 @@ function CollectionDetail() {
                     {m.title}
                   </Link>
                   <span className="font-mono text-[0.6rem] text-muted-foreground">
-                    {m.year} · {fmtRuntime(m.runtime)} · {m.rating.toFixed(1)}
+                    {m.year}
+                    {m.runtime ? ` · ${fmtRuntime(m.runtime)}` : ""} · {m.rating.toFixed(1)}
                   </span>
                 </div>
                 <p className="mt-2 max-w-3xl line-clamp-3 font-sans text-xs leading-relaxed text-muted-foreground">

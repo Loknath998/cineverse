@@ -6,6 +6,7 @@ import { ArrowRight, Check, Search } from "lucide-react";
 import { getFilmmakers } from "../lib/tmdb.api";
 import type { AuteurCard } from "../lib/tmdb.api";
 import { useLibrary } from "../lib/library";
+import { Portrait } from "../components/site/media";
 
 export const Route = createRoute({
   path: "/filmmakers",
@@ -414,11 +415,9 @@ function FeaturedAuteurShowcase({
           </div>
 
           <div className="flex items-center gap-4">
-            {auteur.profile ? (
-              <div className="size-20 sm:size-24 shrink-0 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-md">
-                <img src={auteur.profile} alt={auteur.name} className="size-full object-cover" />
-              </div>
-            ) : null}
+            <div className="size-20 sm:size-24 shrink-0 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-md">
+              <Portrait src={auteur.profile} name={auteur.name} />
+            </div>
             <div>
               <h4 className="font-display text-3xl sm:text-4xl font-bold text-foreground leading-[1]">
                 {auteur.name}
@@ -461,7 +460,7 @@ function FeaturedAuteurShowcase({
                   params={{ id: String(film.id) }}
                   className="group flex flex-col gap-1.5"
                 >
-                  <div className="aspect-[2/3] overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 transition duration-300 group-hover:ring-gold/60 group-hover:scale-105 group-hover:shadow-md">
+                  <div className="aspect-[2/3] overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:scale-105 group-hover:shadow-md">
                     {film.poster ? (
                       <img
                         src={film.poster}
@@ -509,11 +508,9 @@ function FilmmakerClusterCard({
     <div className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-surface/70 p-5 transition-all duration-300 hover:border-gold/60 hover:bg-surface hover:-translate-y-1 hover:shadow-lg">
       <div className="space-y-3">
         <div className="flex items-start gap-3.5">
-          {auteur.profile ? (
-            <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 shadow-sm">
-              <img src={auteur.profile} alt={auteur.name} className="size-full object-cover" />
-            </div>
-          ) : null}
+          <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 shadow-sm">
+            <Portrait src={auteur.profile} name={auteur.name} />
+          </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">

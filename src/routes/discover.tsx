@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { createRoute } from "../lib/route";
 import { Link, useNavigate } from "../lib/router";
 import { PosterGrid, SectionHeader } from "../components/site/media";
+import { FaqSection } from "../components/site/faq-section";
 import { discoverFilms, searchAll } from "../lib/tmdb.api";
 import { GENRES } from "../lib/tmdb-map";
 import { CINEMA_WORLDS_LIST, CURATION_PRESETS, getCinemaWorld } from "../lib/cinema-worlds";
@@ -171,7 +172,7 @@ function Discover() {
   const hasExtraFilters = !!(search.genre || search.decade || search.sort || search.preset);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-0 sm:px-8 sm:pt-12 sm:pb-0">
       {/* ─────────────────────────────────────────────────────────────
           1. CINEMA WORLDS HORIZONTAL STRIP (Dynamic World Switcher)
          ───────────────────────────────────────────────────────────── */}
@@ -626,6 +627,25 @@ function Discover() {
           </div>
         </div>
       ) : null}
+
+      {/* Discovery FAQs */}
+      <FaqSection
+        title="Discover FAQ"
+        subtitle="Insights into cinema world curations, catalog coverage, and streaming availability."
+        className="px-0 pt-16 pb-0"
+        items={[
+          {
+            question: "How are these movies selected?",
+            answer:
+              "Films in the Discover atlas are pulled directly from The Movie Database (TMDB) and organized into curated Cinema Worlds (from Hollywood to Kollywood, Mollywood, Japanese New Wave, and French Cinema), historical decades, and taste presets like Criterion-style essentials, neo-noirs, and deep cuts. You can filter by regional traditions, genres, and eras, or sort by popularity, rating, and box office.",
+          },
+          {
+            question: "Can I filter by streaming service?",
+            answer:
+              "Streaming availability varies significantly across countries, licensing windows, and regional catalogs. Individual movie detail pages in CineVerse display regional streaming providers powered by JustWatch / TMDB, while the main Discover atlas prioritizes cinematic attributes like directorial canon, decade, language, and genre.",
+          },
+        ]}
+      />
     </div>
   );
 }

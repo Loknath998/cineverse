@@ -50,28 +50,77 @@ export function PosterPlaceholder({
       className={`relative flex size-full flex-col justify-between overflow-hidden bg-gradient-to-br from-stone-900 via-stone-950 to-neutral-900 p-4 text-center ring-1 ring-gold/40 border border-gold/25 select-none shadow-xl ${className}`}
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gold/20 via-transparent to-transparent opacity-80" />
-      <div className="relative z-10 flex items-center justify-between text-[0.62rem] font-mono uppercase tracking-widest text-gold font-semibold">
+      <div className="relative z-10 flex items-center justify-between text-[0.62rem] font-mono uppercase tracking-widest text-amber-200/90 font-semibold">
         <span>CINEVERSE</span>
         <span>{year || "ARCHIVE"}</span>
       </div>
       <div className="relative z-10 my-auto flex flex-col items-center justify-center gap-2.5 py-3">
         <div className="grid size-10 place-items-center rounded-full bg-gold/10 border border-gold/30 shadow-sm">
-          <Film className="size-5 text-gold stroke-[1.75]" />
+          <Film className="size-5 text-amber-200 stroke-[1.75]" />
         </div>
-        <span className="font-display text-sm font-bold leading-snug text-foreground/95 drop-shadow line-clamp-3">
+        <span className="font-display text-sm font-bold leading-snug text-stone-100 drop-shadow line-clamp-3">
           {title}
         </span>
       </div>
-      <div className="relative z-10 border-t border-gold/20 pt-2 text-[0.62rem] font-mono text-gold-soft uppercase tracking-wider truncate font-medium">
+      <div className="relative z-10 border-t border-gold/20 pt-2 text-[0.62rem] font-mono text-amber-200/80 uppercase tracking-wider truncate font-medium">
         {genre || "Feature Film"}
       </div>
     </div>
   );
 }
 
+export function PortraitFallback({ name, className = "" }: { name: string; className?: string }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <div
+      className={`relative grid size-full place-items-center overflow-hidden bg-gradient-to-br from-stone-900 via-stone-950 to-neutral-900 text-gold/70 ${className}`}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gold/15 via-transparent to-transparent" />
+      <div className="relative z-10 flex flex-col items-center gap-1">
+        <Film className="size-4 opacity-70" />
+        <span className="font-display text-sm font-bold tracking-[0.18em]">{initials || "★"}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Portrait image that degrades to a monogram tile when the source is missing or 404s. */
+export function Portrait({
+  src,
+  name,
+  alt,
+  className = "",
+}: {
+  src?: string | null;
+  name: string;
+  alt?: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) return <PortraitFallback name={name} className={className} />;
+
+  return (
+    <img
+      src={src}
+      alt={alt ?? name}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`size-full object-cover ${className}`}
+    />
+  );
+}
+
 export function PosterCard({
   movie,
-  width = "w-52 sm:w-56 md:w-60 lg:w-[228px]",
+  width = "w-32 sm:w-36 md:w-40 lg:w-[172px] xl:w-[184px]",
 }: {
   movie: MovieCard;
   width?: string;
@@ -166,7 +215,10 @@ export function PosterRail({
           ) : null
         }
       />
-      <div className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 hide-scrollbar">
+      {/* Horizontal rail: keep the Y axis unclipped and reserve top padding so
+          cards can lift on hover without their rounded top edge being cut off.
+          (`overflow-x-auto` alone forces `overflow-y` to clip in browsers.) */}
+      <div className="-mx-4 -mt-4 flex gap-4 overflow-x-auto overflow-y-visible px-4 pb-3 pt-4 sm:mx-0 sm:px-0 hide-scrollbar">
         {items.map((m) => (
           <PosterCard key={m.id} movie={m} />
         ))}

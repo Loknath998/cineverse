@@ -38,44 +38,45 @@ const MOBILE_JOURNAL = [
 ] as const;
 
 type SearchResults = { films: MovieCard[]; people: PersonCard[]; collections: CollectionCard[] };
-type Theme = "dark" | "light";
 
-function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
-  return localStorage.getItem("cineverse-theme") === "light" ? "light" : "dark";
-}
-
-function syncThemeColorMeta(theme: Theme) {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "light" ? "#faf7f0" : "#1a1712");
-}
+const THEME_LOCKED_MESSAGE = "With respect, cinema belongs to dark places.";
 
 export function Navbar() {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchResults>({ films: [], people: [], collections: [] });
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [scrolled, setScrolled] = useState(false);
+  const [themeNotice, setThemeNotice] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 340 });
 
   const searchRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const themeNoticeTimer = useRef<number | null>(null);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s: any) => s.location.pathname });
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", theme === "light");
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("cineverse-theme", theme);
-    syncThemeColorMeta(theme);
-  }, [theme]);
+  useEffect(
+    () => () => {
+      if (themeNoticeTimer.current) window.clearTimeout(themeNoticeTimer.current);
+    },
+    [],
+  );
 
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setSearchOpen(false);
   }, [pathname]);
+
+  // Frosted-glass nav only after the page has scrolled; transparent at the top.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Keyboard shortcut '/' to focus search
   useEffect(() => {
@@ -144,8 +145,10 @@ export function Navbar() {
     };
   }, [searchOpen, measureDropdown]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const showThemeNotice = () => {
+    setThemeNotice(true);
+    if (themeNoticeTimer.current) window.clearTimeout(themeNoticeTimer.current);
+    themeNoticeTimer.current = window.setTimeout(() => setThemeNotice(false), 2600);
   };
 
   const isActive = (to: string) =>
@@ -164,14 +167,20 @@ export function Navbar() {
   const hasResults = Boolean(results.films.length || results.people.length || results.collections.length);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/92 backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+        scrolled || mobileMenuOpen
+          ? "border-border/60 bg-background/80 shadow-[0_10px_30px_-16px_rgba(0,0,0,0.85)] backdrop-blur-md"
+          : "border-transparent bg-transparent"
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Mobile menu trigger */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen((o) => !o)}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          className="grid size-8 shrink-0 place-items-center rounded-xl border border-border/70 bg-surface text-muted-foreground transition hover:border-gold/60 hover:text-foreground md:hidden"
+          className="grid size-8 shrink-0 place-items-center rounded-xl border border-border/70 bg-surface text-muted-foreground transition hover:border-gold/60 hover:text-foreground lg:hidden"
         >
           {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
@@ -192,13 +201,21 @@ export function Navbar() {
               <Link
                 key={n.to}
                 to={n.to}
-                className={`relative py-1 font-sans text-xs tracking-wide whitespace-nowrap transition-colors ${
+                className={`group relative py-1 font-sans text-xs tracking-wide whitespace-nowrap transition-colors ${
                   active
-                    ? "font-medium text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-gold"
+                    ? "font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {n.label}
+                <span className="relative inline-block">
+                  {n.label}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -bottom-0.5 left-0 h-px w-full origin-left bg-gold transition-transform duration-300 ease-out ${
+                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+                </span>
               </Link>
             );
           })}
@@ -360,32 +377,31 @@ export function Navbar() {
           <span>Stats</span>
         </Link>
 
-        {/* Day / Night Theme Toggle */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-pressed={theme === "light"}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          className="group flex h-8 shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-surface p-0.5 text-muted-foreground transition hover:border-gold/60"
-        >
-          <span
-            className={`grid size-6 place-items-center rounded-full transition-all duration-200 ${
-              theme === "light"
-                ? "bg-gold text-primary-foreground shadow-sm"
-                : "group-hover:text-gold"
-            }`}
+        {/* Theme control — permanently dark, kept as a wink */}
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={showThemeNotice}
+            aria-label="Theme locked to dark mode"
+            title="Cinema belongs to dark places"
+            className="group flex h-8 items-center gap-0.5 rounded-full border border-border/70 bg-surface p-0.5 text-muted-foreground transition hover:border-gold/60"
           >
-            <Sun className="size-3.5" aria-hidden="true" />
-          </span>
-          <span
-            className={`grid size-6 place-items-center rounded-full transition-all duration-200 ${
-              theme === "dark" ? "bg-surface-2 text-foreground shadow-sm" : "group-hover:text-gold"
-            }`}
-          >
-            <Moon className="size-3.5" aria-hidden="true" />
-          </span>
-        </button>
+            <span className="grid size-6 place-items-center rounded-full text-muted-foreground/45">
+              <Sun className="size-3.5" aria-hidden="true" />
+            </span>
+            <span className="grid size-6 place-items-center rounded-full bg-surface-2 text-gold shadow-sm">
+              <Moon className="size-3.5" aria-hidden="true" />
+            </span>
+          </button>
+          {themeNotice ? (
+            <div
+              role="status"
+              className="absolute right-0 top-full z-[80] mt-2 w-max max-w-[220px] rounded-lg border border-gold/40 bg-surface px-3 py-2 font-sans text-[0.65rem] leading-snug text-foreground shadow-xl shadow-black/40 animate-in fade-in slide-in-from-top-1 duration-150"
+            >
+              {THEME_LOCKED_MESSAGE}
+            </div>
+          ) : null}
+        </div>
 
         {/* Profile Avatar */}
         <Link
@@ -399,7 +415,7 @@ export function Navbar() {
 
       {/* Mobile Editorial Drawer */}
       {mobileMenuOpen ? (
-        <div className="border-t border-border/60 bg-surface p-4 shadow-xl md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="border-t border-border/60 bg-surface p-4 shadow-xl lg:hidden animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="space-y-5">
             <div>
               <div className="label-mono mb-2">Explore Cinema</div>

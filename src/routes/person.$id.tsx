@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { PosterCard, SectionHeader } from "../components/site/media";
+import { PosterCard, Portrait, SectionHeader } from "../components/site/media";
 import { getPerson } from "../lib/tmdb.api";
 import type { MovieCard } from "../lib/tmdb-map";
 import { useLibrary } from "../lib/library";
@@ -193,13 +193,11 @@ function PersonPage() {
         {/* Left Column: Portrait, Quick Stats, Journal History */}
         <div>
           <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-2xl bg-surface-2">
-            {p.profile ? (
-              <img src={p.profile} alt={p.name} className="size-full object-cover aspect-[2/3]" />
-            ) : (
-              <div className="grid aspect-[2/3] place-items-center font-display text-muted-foreground">
-                {p.name}
-              </div>
-            )}
+            <Portrait
+              src={p.profile}
+              name={p.name}
+              className="aspect-[2/3]"
+            />
           </div>
 
           <dl className="mt-5 divide-y divide-border/50 rounded-2xl border border-border/60 bg-surface p-3">
@@ -341,8 +339,19 @@ function PersonPage() {
           </div>
 
           {/* Previous ← Current Project → Next Controller */}
-          <div className="rounded-3xl border border-border/70 bg-surface/80 p-6 sm:p-8">
-            <div className="grid gap-6 md:grid-cols-[1fr_260px_1fr] lg:grid-cols-[1fr_300px_1fr] items-center">
+          <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-surface/80 p-6 sm:p-8">
+            {/* Film-strip track: a faint glowing line with sprocket perforations
+                running behind the three cards, so the reel reads as one strip. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 space-y-1 sm:inset-x-10"
+            >
+              <div className="h-1.5 w-full opacity-20 [background-image:repeating-linear-gradient(90deg,rgba(234,179,8,0.85)_0_5px,transparent_5px_18px)]" />
+              <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/50 to-transparent shadow-[0_0_20px_rgba(234,179,8,0.5)]" />
+              <div className="h-1.5 w-full opacity-20 [background-image:repeating-linear-gradient(90deg,rgba(234,179,8,0.85)_0_5px,transparent_5px_18px)]" />
+            </div>
+
+            <div className="relative grid items-center gap-6 md:grid-cols-[1fr_260px_1fr] lg:grid-cols-[1fr_300px_1fr]">
               {/* Previous Project Button */}
               <div className="flex justify-start">
                 {prevProject ? (
@@ -374,7 +383,7 @@ function PersonPage() {
                 <Link
                   to="/movie/$id"
                   params={{ id: String(currentProject.id) }}
-                  className="group relative aspect-[2/3] w-48 sm:w-56 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl transition hover:ring-gold hover:scale-[1.02]"
+                  className="group relative aspect-[2/3] w-48 sm:w-56 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-gold/30 shadow-[0_0_50px_rgba(234,179,8,0.2)] transition duration-300 hover:ring-gold hover:shadow-[0_0_70px_rgba(234,179,8,0.32)] hover:scale-[1.02]"
                 >
                   {currentProject.poster ? (
                     <img
@@ -412,7 +421,7 @@ function PersonPage() {
                 <Link
                   to="/movie/$id"
                   params={{ id: String(currentProject.id) }}
-                  className="rounded-full bg-gold px-5 py-2 font-sans text-xs font-semibold text-background hover:bg-gold-soft transition shadow"
+                  className="rounded-full bg-gold px-5 py-2 font-sans text-xs font-semibold text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 shadow"
                 >
                   Enter This Film →
                 </Link>
@@ -447,31 +456,45 @@ function PersonPage() {
               </div>
             </div>
 
-            {/* Timeline Scrubbing Track */}
-            <div className="mt-8 pt-6 border-t border-border/40 flex items-center justify-between gap-1 overflow-x-auto hide-scrollbar">
-              {deduplicatedFilmography.map((film, idx) => (
-                <button
-                  key={film.id}
-                  type="button"
-                  onClick={() => setSelectedProjectIndex(idx)}
-                  className={`group flex flex-col items-center gap-1 py-1 px-1.5 transition ${
-                    selectedProjectIndex === idx ? "opacity-100 scale-110" : "opacity-40 hover:opacity-80"
-                  }`}
-                >
-                  <div
-                    className={`size-2.5 rounded-full transition ${
-                      selectedProjectIndex === idx
-                        ? "bg-gold ring-2 ring-gold/40"
-                        : watchedIds.has(film.id)
-                        ? "bg-amber-500"
-                        : "bg-muted-foreground"
-                    }`}
-                  />
-                  <span className="font-mono text-[0.58rem] text-muted-foreground group-hover:text-foreground">
-                    {film.year || "—"}
-                  </span>
-                </button>
-              ))}
+            {/* Timeline dots — one per film, current one lit in gold */}
+            <div className="relative mt-8 border-t border-border/40 pt-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-6 h-px bg-gradient-to-r from-gold/0 via-gold/25 to-gold/0"
+              />
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+                {deduplicatedFilmography.map((film, idx) => {
+                  const isActive = selectedProjectIndex === idx;
+                  return (
+                    <button
+                      key={film.id}
+                      type="button"
+                      onClick={() => setSelectedProjectIndex(idx)}
+                      aria-label={`Jump to ${film.title}${film.year ? ` (${film.year})` : ""}`}
+                      aria-current={isActive ? "step" : undefined}
+                      title={`${film.title}${film.year ? ` · ${film.year}` : ""}`}
+                      className="group grid shrink-0 place-items-center p-1"
+                    >
+                      <span
+                        className={`rounded-full transition-all duration-200 ${
+                          isActive
+                            ? "size-3 bg-gold ring-2 ring-gold/35 shadow-[0_0_12px_rgba(234,179,8,0.85)]"
+                            : watchedIds.has(film.id)
+                              ? "size-1.5 bg-amber-500/70 group-hover:bg-gold"
+                              : "size-1.5 bg-muted-foreground/40 group-hover:bg-gold/70"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 font-mono text-[0.58rem] uppercase tracking-[0.18em] text-muted-foreground">
+                <span>{deduplicatedFilmography[0]?.year || "—"}</span>
+                <span className="truncate text-gold">
+                  {currentProject.year} · {currentProject.title}
+                </span>
+                <span>{deduplicatedFilmography[deduplicatedFilmography.length - 1]?.year || "—"}</span>
+              </div>
             </div>
           </div>
         </section>
@@ -642,13 +665,7 @@ function PersonPage() {
                 className="group flex flex-col items-center rounded-2xl border border-border/70 bg-surface p-4 text-center transition-all hover:border-gold/60 hover:-translate-y-0.5"
               >
                 <div className="size-16 overflow-hidden rounded-full bg-surface-2 ring-1 ring-border/50 group-hover:ring-gold/60 shadow-sm">
-                  {c.profile ? (
-                    <img src={c.profile} alt={c.name} className="size-full object-cover" />
-                  ) : (
-                    <div className="grid size-full place-items-center font-display text-sm text-muted-foreground">
-                      {c.name[0]}
-                    </div>
-                  )}
+                  <Portrait src={c.profile} name={c.name} />
                 </div>
                 <div className="mt-3 truncate font-display text-xs text-foreground font-medium group-hover:text-gold w-full">
                   {c.name}

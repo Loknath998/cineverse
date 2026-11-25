@@ -205,7 +205,7 @@ function ComparePage() {
       {a && b && cmp ? (
         <>
           {/* Head-to-head verdict strip */}
-          <section className="mt-14 rounded-2xl border border-border/60 bg-surface p-6">
+          <section className="mt-14 overflow-hidden rounded-2xl border border-border/60 bg-surface p-6">
             <div className="label-gold">At a glance</div>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 font-sans text-sm text-foreground">
               <span>
@@ -244,14 +244,14 @@ function ComparePage() {
             {/* rating bars */}
             <div className="mt-6 space-y-3">
               {[a, b].map((m, i) => (
-                <div key={m.id} className="flex items-center gap-3">
+                <div key={m.id} className="flex min-w-0 items-center gap-3">
                   <span className="w-28 shrink-0 truncate font-sans text-xs text-muted-foreground sm:w-40">{m.title}</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+                  <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2">
                     <div
-                      className={`h-full rounded-full ${
+                      className={`h-full max-w-full rounded-full ${
                         cmp.ratingWinner === (i === 0 ? "a" : "b") || cmp.ratingWinner === "tie" ? "bg-gold" : "bg-gold/40"
                       }`}
-                      style={{ width: `${Math.max(4, (m.rating / 10) * 100)}%` }}
+                      style={{ width: `${Math.max(4, Math.min(100, (m.rating / 10) * 100))}%` }}
                     />
                   </div>
                   <span className="w-10 shrink-0 text-right font-mono text-xs text-gold">{m.rating.toFixed(1)}</span>

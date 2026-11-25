@@ -2,6 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from "react";
 
 import { useAuth } from "./auth";
+import {
+  clampLetterboxdRating,
+  normalizeDiaryDate,
+  normalizePoster,
+  parseLetterboxdCsv,
+  type LetterboxdMovie,
+} from "./letterboxd";
 import { fetchUserData, saveUserData } from "./user-data";
 
 /**
@@ -457,76 +464,10 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const importLetterboxdCsv = useCallback((input: string | any[]): number => {
     try {
-      let items: any[] = [];
-      if (Array.isArray(input)) {
-        items = input;
-      } else if (typeof input === "string") {
-        const clean = input.replace(/^\uFEFF/, "").trim();
-        const lines = clean.split(/\r\n|\n|\r/).filter((l) => l.trim().length > 0);
-        if (lines.length >= 1) {
-          const parseLine = (line: string): string[] => {
-            const cols: string[] = [];
-            let cur = "";
-            let inQuotes = false;
-            for (let i = 0; i < line.length; i++) {
-              const c = line[i];
-              if (c === '"') {
-                if (inQuotes && line[i + 1] === '"') {
-                  cur += '"';
-                  i++;
-                } else {
-                  inQuotes = !inQuotes;
-                }
-              } else if (c === "," && !inQuotes) {
-                cols.push(cur.trim().replace(/^"|"$/g, ""));
-                cur = "";
-              } else {
-                cur += c;
-              }
-            }
-            cols.push(cur.trim().replace(/^"|"$/g, ""));
-            return cols;
-          };
-
-          const firstCols = parseLine(lines[0]);
-          const normHeaders = firstCols.map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-          let nameIdx = normHeaders.findIndex((h) => ["name", "title", "film", "movie"].includes(h));
-          let yearIdx = normHeaders.findIndex((h) => ["year", "releaseyear"].includes(h));
-          let ratingIdx = normHeaders.findIndex((h) => ["rating", "yourrating"].includes(h));
-          let dateIdx = normHeaders.indexOf("watcheddate");
-          if (dateIdx === -1) dateIdx = normHeaders.indexOf("date");
-          let rewatchIdx = normHeaders.findIndex((h) => ["rewatch"].includes(h));
-          let startRow = 1;
-
-          if (nameIdx === -1) {
-            if (firstCols.length >= 2) {
-              nameIdx = /^\d{4}-\d{2}-\d{2}$/.test(firstCols[0]) ? 1 : 0;
-              yearIdx = nameIdx === 1 ? 2 : 1;
-              ratingIdx = 4;
-              dateIdx = 0;
-              startRow = 0;
-            } else {
-              nameIdx = 0;
-              yearIdx = 1;
-              startRow = 0;
-            }
-          }
-
-          for (let i = startRow; i < lines.length; i++) {
-            const row = parseLine(lines[i]);
-            const title = (row[nameIdx] || "").trim();
-            if (!title || title.toLowerCase() === "name" || title.toLowerCase() === "title") continue;
-            const year = yearIdx !== -1 && row[yearIdx] ? row[yearIdx].trim() : "—";
-            const date = dateIdx !== -1 && row[dateIdx] ? row[dateIdx].trim() : new Date().toISOString().slice(0, 10);
-            const ratingRaw = ratingIdx !== -1 && row[ratingIdx] ? parseFloat(row[ratingIdx]) : NaN;
-            const rating = !isNaN(ratingRaw) && ratingRaw > 0 ? Math.min(10, Math.round(ratingRaw <= 5 ? ratingRaw * 2 : ratingRaw)) : undefined;
-            const rewatch = rewatchIdx !== -1 && ["yes", "true", "1", "rewatch"].includes((row[rewatchIdx] || "").toLowerCase().trim());
-            items.push({ name: title, title, year, date, rating, rewatch });
-          }
-        }
-      }
-
-      console.log("[Letterboxd Import] Parsed entries:", items);
+      const items: Array<Partial<LetterboxdMovie> & { title?: string; date?: string; id?: number }> =
+        Array.isArray(input)
+          ? (input as Array<Partial<LetterboxdMovie> & { title?: string; date?: string; id?: number }>)
+          : (parseLetterboxdCsv(String(input ?? "")) as Array<Partial<LetterboxdMovie>>);
 
       if (!items.length) return 0;
 
@@ -534,21 +475,33 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       const newDiaryEntries: DiaryEntry[] = [];
       const newWatched: LibraryEntry[] = [];
       const newRatings: Record<number, number> = {};
+      const seenTitles = new Set<string>();
 
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        const title = (item.name || item.title || "").trim();
-        if (!title || isCorruptedEntry({ title })) continue;
+      items.forEach((item, i) => {
+        // Never persist a raw CSV row — only a clean, single-line title.
+        const title = String(item.name ?? item.title ?? "").replace(/\s+/g, " ").trim();
+        if (!title || isCorruptedEntry({ title })) return;
 
+        const titleKey = title.toLowerCase();
+        if (seenTitles.has(titleKey)) return;
+        seenTitles.add(titleKey);
+
+        const numericId = Number(item.tmdbId ?? item.id);
         const movieId =
-          item.tmdbId ||
-          item.id ||
-          Math.abs(title.split("").reduce((acc: number, char: string) => (acc << 5) - acc + char.charCodeAt(0), 0));
+          Number.isFinite(numericId) && numericId > 0
+            ? Math.trunc(numericId)
+            : Math.abs(
+                title
+                  .split("")
+                  .reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0),
+              );
 
-        const poster = item.poster || item.posterPath || null;
-        const year = item.year || "—";
-        const date = item.date || item.watchedDate || new Date().toISOString().slice(0, 10);
-        const rating = item.rating;
+        const poster = normalizePoster(item.poster ?? null);
+        const year = /^(?:18|19|20)\d{2}$/.test(String(item.year ?? "").trim())
+          ? String(item.year).trim()
+          : "—";
+        const watchedDate = normalizeDiaryDate(item.watchedDate ?? item.date ?? null);
+        const rating = clampLetterboxdRating(item.rating);
         const rewatch = Boolean(item.rewatch);
 
         newDiaryEntries.push({
@@ -557,8 +510,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           title,
           poster,
           year,
-          watchedDate: date,
-          rating,
+          watchedDate,
+          ...(rating !== undefined ? { rating } : {}),
           rewatch,
           loggedAt: Date.now() - i * 1000,
         });
@@ -572,26 +525,28 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           addedAt: Date.now(),
         });
 
-        if (rating) newRatings[movieId] = rating;
+        if (rating !== undefined) newRatings[movieId] = rating;
         importedCount++;
-      }
+      });
 
-      if (importedCount > 0) {
-        setState((prev) => {
-          const importedTitles = new Set(newDiaryEntries.map((e) => e.title.toLowerCase().trim()));
-          const existingDiary = prev.diary.filter((e) => !importedTitles.has(e.title.toLowerCase().trim()));
+      if (importedCount === 0) return 0;
 
-          const importedMovieIds = new Set(newWatched.map((w) => w.id));
-          const existingWatched = prev.watched.filter((w) => !importedMovieIds.has(w.id));
+      setState((prev) => {
+        const importedTitles = new Set(newDiaryEntries.map((e) => e.title.toLowerCase().trim()));
+        const existingDiary = prev.diary.filter(
+          (e) => !importedTitles.has(e.title.toLowerCase().trim()),
+        );
 
-          return {
-            ...prev,
-            diary: [...newDiaryEntries, ...existingDiary],
-            watched: [...newWatched, ...existingWatched],
-            ratings: { ...prev.ratings, ...newRatings },
-          };
-        });
-      }
+        const importedMovieIds = new Set(newWatched.map((w) => w.id));
+        const existingWatched = prev.watched.filter((w) => !importedMovieIds.has(w.id));
+
+        return {
+          ...prev,
+          diary: [...newDiaryEntries, ...existingDiary],
+          watched: [...newWatched, ...existingWatched],
+          ratings: { ...prev.ratings, ...newRatings },
+        };
+      });
 
       return importedCount;
     } catch (err) {

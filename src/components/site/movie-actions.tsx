@@ -116,7 +116,7 @@ export function MovieActions({ movie }: { movie: Target }) {
           />
           <div className="mt-2 flex justify-end gap-2">
             <button onClick={() => setNoteOpen(false)} className="rounded-full border border-border px-3 py-1.5 font-mono text-[0.6rem] text-muted-foreground">Cancel</button>
-            <button onClick={() => { saveNote(movie.id, note); setNoteOpen(false); }} className="rounded-full bg-gold px-3 py-1.5 font-mono text-[0.6rem] text-background">Save</button>
+            <button onClick={() => { saveNote(movie.id, note); setNoteOpen(false); }} className="rounded-full bg-gold px-3 py-1.5 font-mono text-[0.6rem] text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95">Save</button>
           </div>
         </div>
       ) : null}

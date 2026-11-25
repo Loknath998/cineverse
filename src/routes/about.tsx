@@ -87,7 +87,7 @@ function AboutPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/discover"
-              className="rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background hover:bg-gold-soft"
+              className="rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
             >
               Browse the archive
             </Link>

@@ -10,7 +10,7 @@ import {
   Loader2,
   Plus,
   Repeat,
-  Sparkles,
+  Star,
   Trash2,
   Upload,
   X,
@@ -19,21 +19,15 @@ import {
 import { useLibrary, isCorruptedEntry } from "../lib/library";
 import type { DiaryEntry } from "../lib/library";
 import { searchMovies } from "../lib/tmdb.api";
-import { tmdb } from "../lib/tmdb";
-import { img } from "../lib/tmdb-map";
 import type { MovieCard } from "../lib/tmdb-map";
-import { useLibraryFilms } from "../components/site/library-list";
+import {
+  normalizePoster,
+  parseLetterboxdCsv,
+  searchTmdbMovie,
+  type LetterboxdMovie,
+} from "../lib/letterboxd";
 
-export interface ParsedLetterboxdMovie {
-  name: string;
-  year?: string;
-  rating?: number;
-  watchedDate: string;
-  rewatch: boolean;
-  tmdbId?: number;
-  poster?: string | null;
-  status?: "pending" | "searching" | "found" | "not_found";
-}
+export type ParsedLetterboxdMovie = LetterboxdMovie;
 
 /**
  * Fallback poster placeholder with a sleek dark gold gradient and film icon.
@@ -66,200 +60,46 @@ function MoviePosterFallback({
   );
 }
 
-function cleanToken(token: string): string {
-  let val = token.trim();
-  if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-    val = val.slice(1, -1).trim();
-  }
-  return val.replace(/""/g, '"');
-}
-
-function splitCsvRow(line: string, delim: string): string[] {
-  const cols: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === delim && !inQuotes) {
-      cols.push(cleanToken(cur));
-      cur = "";
-    } else {
-      cur += char;
-    }
-  }
-  cols.push(cleanToken(cur));
-  return cols;
-}
-
 /**
- * Robust, production-grade parser for Letterboxd CSV exports.
- * Detects delimiters (comma, tab, semicolon) and extracts ONLY:
- * - Name (string)
- * - Year (string)
- * - Rating (number)
- * - Watched Date (YYYY-MM-DD string)
- * - Rewatch (boolean)
+ * Poster image with an automatic dark-gold fallback: if the TMDB file is
+ * missing (null path or a 404), the gold placeholder renders instead of a
+ * broken-image icon.
  */
-export function parseLetterboxdCsvText(text: string): ParsedLetterboxdMovie[] {
-  const items: ParsedLetterboxdMovie[] = [];
-  if (!text || !text.trim()) return items;
+function PosterArt({
+  poster,
+  title,
+  year,
+  className = "",
+  imageClassName = "size-full object-cover",
+}: {
+  poster: string | null | undefined;
+  title: string;
+  year?: string;
+  className?: string;
+  imageClassName?: string;
+}) {
+  const src = normalizePoster(poster);
+  const [failed, setFailed] = useState(false);
 
-  // 1. Strip BOM and split non-empty lines
-  const clean = text.replace(/^\uFEFF/, "").trim();
-  const rawLines = clean.split(/\r\n|\n|\r/).map((l) => l.trim()).filter(Boolean);
-  if (!rawLines.length) return items;
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
-  // 2. Detect delimiter (comma vs tab vs semicolon)
-  const sample = rawLines.slice(0, 5).join("\n");
-  const tabs = (sample.match(/\t/g) || []).length;
-  const commas = (sample.match(/,/g) || []).length;
-  const semis = (sample.match(/;/g) || []).length;
-  const delimiter = tabs > commas && tabs > semis ? "\t" : semis > commas && semis > tabs ? ";" : ",";
-
-  // 3. Normalize headers
-  const headerCols = splitCsvRow(rawLines[0], delimiter);
-  const normHeaders = headerCols.map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-
-  let nameIdx = normHeaders.findIndex((h) => ["name", "title", "film", "movie"].includes(h));
-  let yearIdx = normHeaders.findIndex((h) => ["year", "releaseyear"].includes(h));
-  let ratingIdx = normHeaders.findIndex((h) => ["rating", "yourrating", "stars"].includes(h));
-  let watchedDateIdx = normHeaders.indexOf("watcheddate");
-  if (watchedDateIdx === -1) watchedDateIdx = normHeaders.indexOf("date");
-  let rewatchIdx = normHeaders.findIndex((h) => ["rewatch", "rewatched"].includes(h));
-  let startIdx = 1;
-
-  // If no header matches, detect positional columns
-  if (nameIdx === -1) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(headerCols[0])) {
-      // Letterboxd diary line without header: Date, Name, Year, URI, Rating, Rewatch, Tags, Watched Date
-      nameIdx = 1;
-      yearIdx = 2;
-      ratingIdx = headerCols.length >= 5 ? 4 : -1;
-      rewatchIdx = headerCols.length >= 6 ? 5 : -1;
-      watchedDateIdx = headerCols.length >= 8 ? 7 : 0;
-      startIdx = 0;
-    } else {
-      // Simple format: Name, Year, Rating
-      nameIdx = 0;
-      yearIdx = headerCols.length >= 2 ? 1 : -1;
-      ratingIdx = headerCols.length >= 3 ? 2 : -1;
-      watchedDateIdx = -1;
-      rewatchIdx = -1;
-      startIdx = 0;
-    }
+  if (!src || failed) {
+    return <MoviePosterFallback title={title} year={year} className={className} />;
   }
 
-  for (let i = startIdx; i < rawLines.length; i++) {
-    const cols = splitCsvRow(rawLines[i], delimiter);
-    let rawName = (cols[nameIdx] || "").trim();
-    if (!rawName) continue;
-    if (["name", "title", "film", "movie"].includes(rawName.toLowerCase())) continue;
-    rawName = rawName.replace(/^["']|["']$/g, "").trim();
-    if (!rawName) continue;
-
-    // Extract Year
-    let year: string | undefined = undefined;
-    if (yearIdx !== -1 && cols[yearIdx]) {
-      const ym = cols[yearIdx].match(/\b(19\d\d|20\d\d)\b/);
-      if (ym) year = ym[1];
-    }
-    if (!year) {
-      const ym = rawName.match(/\((19\d\d|20\d\d)\)$/);
-      if (ym) {
-        year = ym[1];
-        rawName = rawName.replace(/\((19\d\d|20\d\d)\)$/, "").trim();
-      }
-    }
-
-    // Extract Rating (convert to number on 1-10 scale)
-    let rating: number | undefined = undefined;
-    if (ratingIdx !== -1 && cols[ratingIdx]) {
-      const r = parseFloat(cols[ratingIdx]);
-      if (!isNaN(r) && r > 0) {
-        rating = r <= 5 ? Math.round(r * 2 * 10) / 10 : Math.round(r * 10) / 10;
-      }
-    }
-
-    // Extract Watched Date (YYYY-MM-DD)
-    let watchedDate = new Date().toISOString().slice(0, 10);
-    if (watchedDateIdx !== -1 && cols[watchedDateIdx]) {
-      const dm = cols[watchedDateIdx].match(/\b\d{4}-\d{2}-\d{2}\b/);
-      if (dm) watchedDate = dm[0];
-    }
-
-    // Extract Rewatch (convert to boolean)
-    let rewatch = false;
-    if (rewatchIdx !== -1 && cols[rewatchIdx]) {
-      const rw = cols[rewatchIdx].toLowerCase().trim();
-      rewatch = ["yes", "true", "1", "rewatch", "y"].includes(rw);
-    }
-
-    items.push({
-      name: rawName,
-      year: year || "—",
-      rating,
-      watchedDate,
-      rewatch,
-      poster: null,
-      status: "pending",
-    });
-  }
-
-  console.log("[Letterboxd Import] Parsed entries:", items);
-  return items;
+  return (
+    <img
+      src={src}
+      alt={`${title} poster`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={imageClassName}
+    />
+  );
 }
 
-/**
- * Searches TMDB for a movie by name and optional year to fetch official poster and id.
- */
-async function searchLetterboxdMovieTmdb(
-  name: string,
-  year?: string,
-): Promise<{ id: number; poster: string | null } | null> {
-  const cleanName = name.trim();
-  if (!cleanName) return null;
-
-  const cleanYear = year && /^\d{4}$/.test(year.trim()) ? year.trim() : undefined;
-
-  try {
-    if (cleanYear) {
-      const res = await tmdb<{ results: Array<{ id: number; poster_path: string | null }> }>("/search/movie", {
-        query: cleanName,
-        year: cleanYear,
-        include_adult: "false",
-      });
-      if (res?.results && res.results.length > 0) {
-        const top = res.results[0];
-        return {
-          id: top.id,
-          poster: img(top.poster_path, "w500"),
-        };
-      }
-    }
-
-    const res = await tmdb<{ results: Array<{ id: number; poster_path: string | null }> }>("/search/movie", {
-      query: cleanName,
-      include_adult: "false",
-    });
-    if (res?.results && res.results.length > 0) {
-      const top = res.results[0];
-      return {
-        id: top.id,
-        poster: img(top.poster_path, "w500"),
-      };
-    }
-  } catch (err) {
-    console.warn(`[TMDB Search] Query failed for "${name}":`, err);
-  }
-  return null;
-}
 
 export const Route = createRoute({
   path: "/library/watched",
@@ -272,6 +112,7 @@ function WatchedJournalPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [csvText, setCsvText] = useState("");
+  const [debouncedCsvText, setDebouncedCsvText] = useState("");
   const [parsedMovies, setParsedMovies] = useState<ParsedLetterboxdMovie[]>([]);
   const [isEnriching, setIsEnriching] = useState(false);
   const [enrichProgress, setEnrichProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
@@ -288,11 +129,18 @@ function WatchedJournalPage() {
     }
   }, [diary, watched, clearCorruptedEntries]);
 
-  // Clean sorted entries for the Library Grid
+  // Clean sorted entries for the Library Grid — newest first.
   const sortedEntries = useMemo(() => {
     return [...diary]
       .filter((e) => !isCorruptedEntry(e))
-      .sort((a, b) => (b.watchedDate || "").localeCompare(a.watchedDate || ""));
+      .sort((a, b) => {
+        // Primary: watched date descending (newest at the top).
+        const da = a.watchedDate || "";
+        const db = b.watchedDate || "";
+        if (da !== db) return db.localeCompare(da);
+        // Tie-breaker: most recently logged first.
+        return (b.loggedAt || 0) - (a.loggedAt || 0);
+      });
   }, [diary]);
 
   // Group diary by Year-Month for Timeline View
@@ -301,7 +149,7 @@ function WatchedJournalPage() {
     const map = new Map<string, DiaryEntry[]>();
 
     for (const entry of sortedEntries) {
-      const date = new Date(entry.watchedDate || Date.now());
+      const date = entry.watchedDate ? new Date(`${entry.watchedDate}T00:00:00`) : new Date();
       const key = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
       if (!map.has(key)) {
         map.set(key, []);
@@ -312,16 +160,23 @@ function WatchedJournalPage() {
     return groups;
   }, [sortedEntries]);
 
+  // Debounce raw CSV input so parsing/enrichment only runs once the user
+  // pauses typing (1s) instead of firing a TMDB lookup on every keystroke.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedCsvText(csvText), 1000);
+    return () => window.clearTimeout(timer);
+  }, [csvText]);
+
   // Synchronously parse and asynchronously enrich CSV rows from TMDB
   useEffect(() => {
-    if (!csvText.trim()) {
+    if (!debouncedCsvText.trim()) {
       setParsedMovies([]);
       setIsEnriching(false);
       setEnrichProgress({ done: 0, total: 0 });
       return;
     }
 
-    const parsed = parseLetterboxdCsvText(csvText);
+    const parsed = parseLetterboxdCsv(debouncedCsvText);
     setParsedMovies(parsed);
 
     if (parsed.length === 0) {
@@ -338,7 +193,7 @@ function WatchedJournalPage() {
       for (let i = 0; i < enriched.length; i++) {
         if (cancelled) return;
         const item = enriched[i];
-        const match = await searchLetterboxdMovieTmdb(item.name, item.year);
+        const match = await searchTmdbMovie(item.name, item.year);
         if (cancelled) return;
         if (match) {
           enriched[i] = {
@@ -364,10 +219,10 @@ function WatchedJournalPage() {
     return () => {
       cancelled = true;
     };
-  }, [csvText]);
+  }, [debouncedCsvText]);
 
   const handleImportSubmit = async () => {
-    let itemsToProcess = parsedMovies.length > 0 ? [...parsedMovies] : parseLetterboxdCsvText(csvText);
+    let itemsToProcess = parsedMovies.length > 0 ? [...parsedMovies] : parseLetterboxdCsv(csvText);
     if (!itemsToProcess.length) return;
 
     setIsImporting(true);
@@ -381,7 +236,7 @@ function WatchedJournalPage() {
       if (item.tmdbId && item.poster) {
         enrichedList.push(item);
       } else {
-        const match = await searchLetterboxdMovieTmdb(item.name, item.year);
+        const match = await searchTmdbMovie(item.name, item.year);
         enrichedList.push({
           ...item,
           tmdbId: match?.id,
@@ -392,7 +247,12 @@ function WatchedJournalPage() {
     }
 
     const count = importLetterboxdCsv(enrichedList);
-    setImportStatus(`Successfully imported ${count} movies with TMDB posters!`);
+    const matched = enrichedList.filter((item) => item.tmdbId).length;
+    setImportStatus(
+      matched
+        ? `Imported ${count} ${count === 1 ? "film" : "films"} · ${matched} matched to TMDB posters`
+        : `Imported ${count} ${count === 1 ? "film" : "films"} · posters unavailable, using artwork placeholders`,
+    );
     setIsImporting(false);
     setTimeout(() => {
       setImportOpen(false);
@@ -483,20 +343,13 @@ function WatchedJournalPage() {
               >
                 {/* Movie Poster */}
                 <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40">
-                  {entry.poster ? (
-                    <img
-                      src={entry.poster}
-                      alt={entry.title}
-                      loading="lazy"
-                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <MoviePosterFallback
-                      title={entry.title}
-                      year={entry.year}
-                      className="size-full"
-                    />
-                  )}
+                  <PosterArt
+                    poster={entry.poster}
+                    title={entry.title}
+                    year={entry.year}
+                    className="size-full"
+                    imageClassName="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
 
                   {/* Rating Badge */}
                   {entry.rating ? (
@@ -566,7 +419,7 @@ function WatchedJournalPage() {
             <div className="mt-5 flex justify-center gap-3">
               <button
                 onClick={() => setLogOpen(true)}
-                className="rounded-full bg-gold px-4 py-2 font-sans text-xs font-medium text-background"
+                className="rounded-full bg-gold px-4 py-2 font-sans text-xs font-medium text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
               >
                 Log your first film
               </button>
@@ -582,86 +435,125 @@ function WatchedJournalPage() {
       ) : (
         /* View 2: Diary Timeline */
         sortedEntries.length ? (
-          <div className="space-y-10">
+          <div className="relative ml-1 space-y-12 border-l border-gold/25 pl-5 sm:ml-2 sm:pl-8">
             {groupedDiary.map((group) => (
-              <div key={group.month}>
-                <div className="label-mono mb-4 flex items-center gap-2 text-xs font-semibold text-gold">
-                  <Calendar className="size-3.5" />
-                  <span>{group.month}</span>
-                  <span className="font-mono text-[0.6rem] text-muted-foreground">
-                    ({group.entries.length} {group.entries.length === 1 ? "film" : "films"})
+              <div key={group.month} className="relative">
+                {/* Month marker on the timeline spine */}
+                <span className="absolute -left-[27px] top-1.5 size-3 rounded-full bg-gold ring-4 ring-background shadow-[0_0_12px_rgba(234,179,8,0.55)] sm:-left-[39px]" />
+
+                <div className="mb-5 flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1">
+                    <Calendar className="size-3.5 text-gold" />
+                    <span className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold">
+                      {group.month}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[0.6rem] uppercase tracking-wider text-muted-foreground">
+                    {group.entries.length} {group.entries.length === 1 ? "film" : "films"}
                   </span>
                 </div>
 
-                <div className="divide-y divide-border/40 rounded-2xl border border-border/60 bg-surface shadow-sm">
-                  {group.entries.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="group flex flex-col gap-4 p-4 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex items-center gap-4">
-                        {/* Film Poster Thumbnail */}
-                        <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2 ring-1 ring-border/50">
-                          {entry.poster ? (
-                            <img src={entry.poster} alt="" className="size-full object-cover" />
-                          ) : (
-                            <MoviePosterFallback
-                              title={entry.title}
-                              year={entry.year}
-                              className="size-full text-[0.5rem] p-1"
-                            />
-                          )}
+                <div className="space-y-4">
+                  {group.entries.map((entry) => {
+                    const when = entry.watchedDate
+                      ? new Date(`${entry.watchedDate}T00:00:00`)
+                      : new Date();
+                    const validDate = !Number.isNaN(when.getTime());
+                    const day = validDate ? String(when.getDate()).padStart(2, "0") : "—";
+                    const weekday = validDate
+                      ? when.toLocaleDateString("en-US", { weekday: "short" })
+                      : "";
+                    const rating = entry.rating ?? 0;
+
+                    return (
+                      <div
+                        key={entry.id}
+                        className="group relative flex gap-3 overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-r from-surface to-surface-2/60 p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/55 hover:shadow-xl hover:shadow-black/40 sm:gap-5 sm:p-4"
+                      >
+                        {/* Premium date block */}
+                        <div className="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-gold/25 bg-gradient-to-b from-gold/20 via-gold/5 to-transparent py-2 shadow-inner sm:w-16">
+                          <span className="font-display text-2xl font-bold leading-none text-gold drop-shadow-[0_1px_6px_rgba(234,179,8,0.35)] sm:text-3xl">
+                            {day}
+                          </span>
+                          <span className="font-mono text-[0.55rem] font-semibold uppercase tracking-widest text-gold-soft">
+                            {weekday}
+                          </span>
+                          <span className="mt-1 font-mono text-[0.5rem] uppercase tracking-wider text-muted-foreground">
+                            {validDate ? when.getFullYear() : ""}
+                          </span>
                         </div>
 
-                        {/* Title & Date Details */}
-                        <div>
-                          <div className="flex flex-wrap items-baseline gap-2">
+                        {/* Prominent poster */}
+                        <Link
+                          to="/movie/$id"
+                          params={{ id: String(entry.movieId) }}
+                          className="relative block aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/50 shadow-md transition duration-300 group-hover:ring-gold/60 sm:w-24"
+                        >
+                          <PosterArt
+                            poster={entry.poster}
+                            title={entry.title}
+                            year={entry.year}
+                            className="size-full text-[0.5rem] p-1"
+                            imageClassName="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </Link>
+
+                        {/* Title, metadata, rating and review */}
+                        <div className="flex min-w-0 flex-1 flex-col justify-center">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                             <Link
                               to="/movie/$id"
                               params={{ id: String(entry.movieId) }}
-                              className="font-display text-sm font-semibold text-foreground hover:text-gold transition-colors"
+                              className="font-display text-base font-semibold leading-tight text-foreground transition-colors hover:text-gold sm:text-lg"
                             >
                               {entry.title}
                             </Link>
                             <span className="font-mono text-[0.62rem] text-muted-foreground">
-                              ({entry.year})
+                              ({entry.year || "—"})
                             </span>
                             {entry.rewatch ? (
-                              <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 font-mono text-[0.55rem] font-medium text-gold">
+                              <span className="flex items-center gap-1 rounded-full border border-gold/30 bg-gold/15 px-2 py-0.5 font-mono text-[0.55rem] font-medium text-gold">
                                 <Repeat className="size-2.5" />
                                 <span>Rewatch</span>
                               </span>
                             ) : null}
                           </div>
 
-                          <div className="mt-1 flex items-center gap-3 font-mono text-[0.62rem] text-muted-foreground">
-                            <span>Watched on {entry.watchedDate}</span>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
                             {entry.rating ? (
-                              <>
-                                <span className="opacity-40">·</span>
-                                <span className="text-gold font-medium">★ {entry.rating}/10</span>
-                              </>
-                            ) : null}
+                              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold/25 to-gold/5 px-2.5 py-1 font-mono text-[0.65rem] font-bold text-gold ring-1 ring-gold/40">
+                                <Star className="size-3 fill-gold text-gold" />
+                                {rating.toFixed(1)}
+                                <span className="font-medium text-gold/60">/10</span>
+                              </span>
+                            ) : (
+                              <span className="font-mono text-[0.6rem] uppercase tracking-wider text-muted-foreground">
+                                Unrated
+                              </span>
+                            )}
+                            <span className="font-mono text-[0.6rem] text-muted-foreground">
+                              Watched {entry.watchedDate || "—"}
+                            </span>
                           </div>
 
                           {entry.review ? (
-                            <p className="mt-2 max-w-xl font-sans text-xs italic text-foreground/80">
+                            <p className="mt-2 line-clamp-2 max-w-xl font-sans text-xs italic leading-relaxed text-foreground/75">
                               “{entry.review}”
                             </p>
                           ) : null}
                         </div>
-                      </div>
 
-                      {/* Action to delete entry */}
-                      <button
-                        onClick={() => removeDiaryEntry(entry.id)}
-                        title="Remove diary entry"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-2 text-muted-foreground hover:text-destructive self-end sm:self-center"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
-                  ))}
+                        {/* Action to delete entry */}
+                        <button
+                          onClick={() => removeDiaryEntry(entry.id)}
+                          title="Remove diary entry"
+                          className="self-start p-1.5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -762,20 +654,12 @@ function WatchedJournalPage() {
                         className="group relative flex flex-col rounded-lg border border-border/60 bg-surface p-1.5 transition-all hover:border-gold/50"
                       >
                         <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-surface-2">
-                          {movie.poster ? (
-                            <img
-                              src={movie.poster}
-                              alt={movie.name}
-                              className="size-full object-cover"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <MoviePosterFallback
-                              title={movie.name}
-                              year={movie.year}
-                              className="size-full"
-                            />
-                          )}
+                          <PosterArt
+                            poster={movie.poster}
+                            title={movie.name}
+                            year={movie.year}
+                            className="size-full"
+                          />
                           {movie.rating ? (
                             <div className="absolute bottom-1 right-1 rounded bg-black/85 px-1 py-0.5 font-mono text-[0.55rem] font-medium text-gold backdrop-blur-xs">
                               ★ {movie.rating}
@@ -827,7 +711,7 @@ function WatchedJournalPage() {
               <button
                 onClick={handleImportSubmit}
                 disabled={(!parsedMovies.length && !csvText.trim()) || isImporting}
-                className="rounded-lg bg-gold px-4 py-2 font-sans text-xs font-medium text-background hover:bg-gold-soft disabled:opacity-50 flex items-center gap-1.5"
+                className="rounded-lg bg-gold px-4 py-2 font-sans text-xs font-medium text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
               >
                 {isImporting ? (
                   <>
@@ -922,7 +806,12 @@ function LogFilmModal({
                       className="flex items-center gap-3 w-full p-2.5 text-left hover:bg-surface-2 transition"
                     >
                       <div className="h-10 w-7 rounded bg-surface-2 shrink-0 overflow-hidden">
-                        {m.poster ? <img src={m.poster} alt="" className="size-full object-cover" /> : null}
+                        <PosterArt
+                          poster={m.poster}
+                          title={m.title}
+                          year={m.year}
+                          className="size-full text-[0.45rem] p-0.5"
+                        />
                       </div>
                       <div>
                         <div className="font-display text-xs text-foreground">{m.title}</div>
@@ -937,7 +826,12 @@ function LogFilmModal({
             <div className="flex items-center justify-between rounded-xl border border-gold/40 bg-gold/5 p-3">
               <div className="flex items-center gap-3">
                 <div className="h-12 w-8 rounded bg-surface-2 shrink-0 overflow-hidden ring-1 ring-gold/40">
-                  {selectedMovie.poster ? <img src={selectedMovie.poster} alt="" className="size-full object-cover" /> : null}
+                  <PosterArt
+                    poster={selectedMovie.poster}
+                    title={selectedMovie.title}
+                    year={selectedMovie.year}
+                    className="size-full text-[0.45rem] p-0.5"
+                  />
                 </div>
                 <div>
                   <div className="font-display text-sm text-foreground font-medium">{selectedMovie.title}</div>
@@ -1015,7 +909,7 @@ function LogFilmModal({
             <button
               type="submit"
               disabled={!selectedMovie}
-              className="rounded-xl bg-gold px-5 py-2 font-sans text-xs font-medium text-background hover:bg-gold-soft disabled:opacity-50"
+              className="rounded-xl bg-gold px-5 py-2 font-sans text-xs font-medium text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 disabled:opacity-50"
             >
               Save Diary Log
             </button>

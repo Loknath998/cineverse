@@ -55,14 +55,6 @@
 }
 
 
-html.light {
-  color-scheme: light !important;
-}
-
-html.light body {
-  background: oklch(var(--background));
-}
-
 html, body, #root { min-height: 100%; }
 html { scroll-behavior: smooth; }
 
@@ -97,7 +89,7 @@ html { scroll-behavior: smooth; }
     border-color: oklch(var(--border));
   }
 
-  html:not(.light) {
+  html {
     color-scheme: dark !important;
   }
 
@@ -128,59 +120,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 ::selection { background: oklch(var(--gold) / 0.28); color: oklch(var(--foreground)); }
 
-/* Light theme: warm cream, dark brown typography, cinema amber gold, subtle borders */
-html.light {
-  --background: 0.975 0.008 85;
-  --foreground: 0.12 0.020 50;
-  --card: 0.995 0.004 85;
-  --card-foreground: 0.12 0.020 50;
-  --popover: 0.995 0.004 85;
-  --popover-foreground: 0.12 0.020 50;
-  --primary: 0.42 0.16 55;
-  --primary-foreground: 0.99 0.005 90;
-  --secondary: 0.93 0.010 80;
-  --secondary-foreground: 0.12 0.020 50;
-  --muted: 0.93 0.010 80;
-  --muted-foreground: 0.32 0.020 55;
-  --accent: 0.92 0.012 80;
-  --accent-foreground: 0.12 0.020 50;
-  --destructive: 0.55 0.18 28;
-  --destructive-foreground: 0.99 0.005 90;
-  --border: 0.82 0.010 75;
-  --input: 0.82 0.010 75;
-  --ring: 0.42 0.16 55;
-  --gold: 0.42 0.16 55;
-  --gold-soft: 0.38 0.13 55;
-  --surface: 0.995 0.004 85;
-  --surface-2: 0.93 0.010 80;
-  --sidebar: 0.95 0.008 85;
-  --sidebar-foreground: 0.12 0.020 50;
-  --sidebar-primary: 0.42 0.16 55;
-  --sidebar-primary-foreground: 0.99 0.005 90;
-  --sidebar-accent: 0.92 0.012 80;
-  --sidebar-accent-foreground: 0.12 0.020 50;
-  --sidebar-border: 0.82 0.010 75;
-  --sidebar-ring: 0.42 0.16 55;
-}
-
-html.light body {
-  background-color: oklch(var(--background));
-}
-
-html.light input,
-html.light textarea,
-html.light select {
-  color: oklch(var(--foreground));
-  caret-color: oklch(var(--gold));
-}
-
-html.light input::placeholder,
-html.light textarea::placeholder {
-  color: oklch(var(--muted-foreground));
-  opacity: 0.8;
-}
-
-/* Ensure text over dark media scrims remains crisp white in all themes */
+/* Ensure text over dark media scrims remains crisp white */
 [data-overlay-text="true"] {
   color: #ffffff !important;
 }

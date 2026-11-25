@@ -2,9 +2,11 @@ import { useState } from "react";
 import { createRoute } from "../lib/route";
 import { Link } from "../lib/router";
 import { Film } from "lucide-react";
+import { FaqSection } from "../components/site/faq-section";
 
 import { getCollectionsPage } from "../lib/tmdb.api";
 import type { MovieCard } from "../lib/tmdb-map";
+import { DEFINITIVE_SAGAS } from "../lib/saga-catalogue";
 
 export interface FranchiseCollectionItem {
   id: number | string;
@@ -1224,9 +1226,32 @@ export const FRANCHISE_SAGAS: FranchiseCollectionItem[] = [
 /* ─────────────────────────────────────────────────────────────
    CURATED ARCHIVES EXPORT FOR collections.$id.tsx COMPATIBILITY
    ───────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   THE DEFINITIVE SAGAS:
+   Ordered, release-order canon lists verified live against TMDB.
+   These have no single TMDB collection id, so the films are embedded.
+   ───────────────────────────────────────────────────────────── */
+export const DEFINITIVE_CARDS: FranchiseCollectionItem[] = DEFINITIVE_SAGAS.map((saga) => ({
+  id: saga.slug,
+  name: saga.name,
+  era: `${saga.era} · ${saga.films.length} films`,
+  count: saga.films.length,
+  backdrop_path: saga.cardBackdrop,
+  poster_path: saga.cardPoster,
+  posters: saga.films
+    .slice(0, 5)
+    .map((f) => f.poster)
+    .filter((p): p is string => Boolean(p)),
+  overview: saga.overview,
+  category: "franchise",
+  categoryLabel: saga.category,
+  films: saga.films,
+}));
+
 export const CURATED_ARCHIVES = [
   HERO_FEATURED_SAGA,
   ...HERO_STACK_PAIR,
+  ...DEFINITIVE_CARDS,
   ...CINEVERSE_PRESENTS,
   ...FRANCHISE_SAGAS,
 ].map((item) => ({
@@ -1252,6 +1277,26 @@ export const Route = createRoute({
   }),
   component: CollectionsPage,
 });
+
+/* ─────────────────────────────────────────────────────────────
+   ERA / COUNT FORMATTER
+   Several source records bake the film count into `era` (and some
+   of those numbers are stale). Strip any trailing "· N films"
+   segment, then append the authoritative `count` exactly once.
+   ───────────────────────────────────────────────────────────── */
+function formatEra(item: FranchiseCollectionItem): string {
+  let base = (item.era || "")
+    .replace(/\s*·\s*\d+\s+films?\s*$/i, "")
+    .trim();
+  // Some catalogue entries already store nothing but a count ("11 films"),
+  // which the mapper has also concatenated with the film total.
+  base = base
+    .replace(/^\d+\s+films?\s*·\s*/i, "")
+    .replace(/^\d+\s+films?$/i, "")
+    .trim();
+  const films = `${item.count} ${item.count === 1 ? "film" : "films"}`;
+  return base ? `${base} · ${films}` : films;
+}
 
 /* ─────────────────────────────────────────────────────────────
    POSTER THUMBNAIL COMPONENT
@@ -1326,7 +1371,7 @@ function CollectionCardItem({
 
       {/* Top Meta info */}
       <div className="relative z-10 flex items-center justify-between font-mono text-[0.62rem] text-gold uppercase tracking-wider font-semibold">
-        <span>{item.era || `${item.count} films`}</span>
+        <span>{formatEra(item)}</span>
       </div>
 
       {/* Bottom Content & Poster Thumbnails */}
@@ -1360,7 +1405,7 @@ function CollectionsPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-28 space-y-14">
+    <div className="mx-auto max-w-[1400px] px-4 pt-6 pb-0 sm:px-8 sm:pt-8 sm:pb-0 space-y-14">
       {/* ─────────────────────────────────────────────────────────────
           EDITORIAL MASTHEAD: Perfectly aligned below the navbar
          ───────────────────────────────────────────────────────────── */}
@@ -1402,7 +1447,7 @@ function CollectionsPage() {
 
           <div className="relative z-10 space-y-2">
             <div className="font-mono text-[0.68rem] text-gold uppercase tracking-wider font-semibold">
-              {HERO_FEATURED_SAGA.era} · {HERO_FEATURED_SAGA.count} films
+              {formatEra(HERO_FEATURED_SAGA)}
             </div>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-foreground group-hover:text-gold transition">
               {HERO_FEATURED_SAGA.name}
@@ -1443,7 +1488,7 @@ function CollectionsPage() {
 
                 <div className="relative z-10 space-y-1.5">
                   <div className="font-mono text-[0.62rem] text-gold uppercase tracking-wider font-semibold">
-                    {saga.era} · {saga.count} films
+                    {formatEra(saga)}
                   </div>
                   <h3 className="font-display text-xl font-bold text-foreground group-hover:text-gold transition">
                     {saga.name}
@@ -1459,6 +1504,32 @@ function CollectionsPage() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          01b. THE DEFINITIVE SAGAS: Ordered canon lists (3 cols)
+         ───────────────────────────────────────────────────────────── */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-widest text-gold font-semibold">
+              THE DEFINITIVE SAGAS
+            </div>
+            <div className="font-serif text-xs text-muted-foreground">
+              Complete canon lists, in release order
+            </div>
+          </div>
+          <div className="font-mono text-[0.62rem] uppercase tracking-wider text-muted-foreground">
+            {DEFINITIVE_CARDS.reduce((n, s) => n + s.count, 0)} films ·{" "}
+            {DEFINITIVE_CARDS.length} sagas
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {DEFINITIVE_CARDS.map((item) => (
+            <CollectionCardItem key={item.id} item={item} aspect="min-h-[210px]" />
+          ))}
         </div>
       </section>
 
@@ -1600,6 +1671,25 @@ function CollectionsPage() {
           )}
         </div>
       </section>
+
+      {/* Sagas & Collections FAQs */}
+      <FaqSection
+        title="Sagas & Collections FAQ"
+        subtitle="Clarifications on canon sagas, curated sequences, and updates."
+        className="px-0 pt-0 pb-0"
+        items={[
+          {
+            question: "What is a 'Saga' vs a 'Collection'?",
+            answer:
+              "A Saga is a complete, chronological or canonical sequence of films set within a unified narrative universe (such as The Godfather trilogy, The Lord of the Rings, Harry Potter, or the Alien franchise). A Collection is a broader thematic or curatorial grouping that spans multiple directors, studios, and styles—such as Cyberpunk Dystopias, Neon Noir, Studio Ghibli, or Cannes Palme d'Or winners.",
+          },
+          {
+            question: "How often are new collections added?",
+            answer:
+              "Our definitive sagas and curated collections are updated regularly with ongoing franchise sequels, seasonal retrospectives, and newly restored cinematic canons.",
+          },
+        ]}
+      />
     </div>
   );
 }

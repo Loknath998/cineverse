@@ -73,7 +73,7 @@ function LoadErrorScreen({ error, retry }: { error: Error; retry: () => void }) 
         <p className="mt-2 font-sans text-sm text-muted-foreground">{error.message}</p>
         <button
           onClick={retry}
-          className="mt-6 rounded-sm bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background hover:bg-gold-soft"
+          className="mt-6 rounded-sm bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
         >
           Try again
         </button>

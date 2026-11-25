@@ -31,7 +31,7 @@ function LibraryLayout() {
   const pathname = useRouterState({ select: (s: any) => s.location.pathname });
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8">
+    <div className="mx-auto max-w-[1400px] px-4 pt-12 pb-0 sm:px-8">
       <div className="label-gold">Your library</div>
       <h1 className="mt-3 font-display text-3xl text-foreground sm:text-4xl">
         Everything you're keeping

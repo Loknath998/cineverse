@@ -58,13 +58,13 @@ function MoviePage() {
   const { watched } = useLibrary();
 
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [logoFailed, setLogoFailed] = useState(false);
+  const [logoState, setLogoState] = useState<"loading" | "ready" | "none">("loading");
 
   useEffect(() => {
     if (!m?.id) return;
     let isMounted = true;
-    setLogoFailed(false);
     setLogoUrl(null);
+    setLogoState("loading");
 
     tmdb<{ logos?: { file_path: string; iso_639_1: string | null }[] }>(
       `/movie/${m.id}/images`,
@@ -77,14 +77,27 @@ function MoviePage() {
           logos.find((l) => l.iso_639_1 === "en") ||
           logos.find((l) => !l.iso_639_1);
 
-        if (enLogo?.file_path) {
-          setLogoUrl(`https://image.tmdb.org/t/p/w500${enLogo.file_path}`);
-        } else {
-          setLogoUrl(null);
+        if (!enLogo?.file_path) {
+          setLogoState("none");
+          return;
         }
+
+        // Preload before swapping so the title never disappears into a blank
+        // frame while the logo bytes are still in flight.
+        const url = `https://image.tmdb.org/t/p/w500${enLogo.file_path}`;
+        const preload = new Image();
+        preload.onload = () => {
+          if (!isMounted) return;
+          setLogoUrl(url);
+          setLogoState("ready");
+        };
+        preload.onerror = () => {
+          if (isMounted) setLogoState("none");
+        };
+        preload.src = url;
       })
       .catch(() => {
-        if (isMounted) setLogoUrl(null);
+        if (isMounted) setLogoState("none");
       });
 
     return () => {
@@ -200,7 +213,7 @@ function MoviePage() {
                     href={`https://www.youtube.com/watch?v=${m.trailer}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/10 py-2.5 font-mono text-xs text-gold hover:bg-gold/20 hover:border-gold transition"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/10 py-2.5 font-mono text-xs text-gold transition-all duration-200 hover:scale-[1.02] hover:bg-gold/20 hover:border-gold active:scale-[0.99]"
                   >
                     <Play className="size-3.5 fill-gold" />
                     <span>Watch Official Trailer</span>
@@ -212,20 +225,28 @@ function MoviePage() {
             {/* Right: Title, Director, Core Metadata & Direct Synopsis */}
             <div className="space-y-6">
               <div className="space-y-2">
-                {logoUrl && !logoFailed ? (
-                  <div className="py-2">
+                <div className="flex min-h-[64px] items-center sm:min-h-[120px] md:min-h-[140px]">
+                  {logoState === "loading" ? (
+                    <div
+                      aria-hidden="true"
+                      className="w-full max-w-[320px] animate-pulse space-y-3 py-2 sm:max-w-[480px]"
+                    >
+                      <div className="h-8 w-4/5 rounded-md bg-surface-2 sm:h-11" />
+                      <div className="h-7 w-3/5 rounded-md bg-surface-2/80 sm:h-10" />
+                    </div>
+                  ) : logoState === "ready" && logoUrl ? (
                     <img
                       src={logoUrl}
                       alt={m.title}
-                      onError={() => setLogoFailed(true)}
-                      className="max-h-[100px] sm:max-h-[135px] md:max-h-[150px] w-auto max-w-[320px] sm:max-w-[480px] object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] filter"
+                      onError={() => setLogoState("none")}
+                      className="max-h-[100px] w-auto max-w-[320px] object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] filter animate-in fade-in duration-500 sm:max-h-[135px] sm:max-w-[480px] md:max-h-[150px]"
                     />
-                  </div>
-                ) : (
-                  <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl text-foreground font-bold tracking-tight leading-[0.95]">
-                    {m.title}
-                  </h1>
-                )}
+                  ) : (
+                    <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl text-foreground font-bold tracking-tight leading-[0.95] animate-in fade-in duration-300">
+                      {m.title}
+                    </h1>
+                  )}
+                </div>
 
                 {m.tagline ? (
                   <p className="font-display text-base sm:text-xl italic text-gold-soft">
@@ -319,9 +340,9 @@ function MoviePage() {
                       <span>Where to Watch</span>
                     </span>
                     <div className="flex flex-wrap gap-2">
-                      {m.providers.slice(0, 4).map((p) => (
+                      {m.providers.slice(0, 4).map((p, index) => (
                         <span
-                          key={p.name}
+                          key={`${p.name}-${index}`}
                           className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface px-3 py-1 font-sans text-xs text-foreground"
                         >
                           {p.logo ? (
@@ -668,7 +689,7 @@ function MoviePage() {
                   params={{ id: String(film.id) }}
                   className="group flex flex-col gap-2"
                 >
-                  <div className="aspect-[2/3] overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 transition duration-300 group-hover:ring-gold/60 group-hover:shadow-lg">
+                  <div className="aspect-[2/3] overflow-hidden rounded-xl bg-surface-2 ring-1 ring-border/40 transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:shadow-lg">
                     {film.poster ? (
                       <img
                         src={film.poster}
@@ -731,7 +752,7 @@ function MoviePage() {
                 <Link
                   to="/person/$id"
                   params={{ id: String(m.directorId) }}
-                  className="rounded-full border border-gold/50 bg-gold/15 px-4 py-2 font-mono text-xs text-gold hover:bg-gold/25 transition"
+                  className="rounded-full border border-gold/50 bg-gold/15 px-4 py-2 font-mono text-xs text-gold transition-transform duration-200 hover:scale-105 hover:bg-gold/25 active:scale-95"
                 >
                   Explore {m.director} →
                 </Link>

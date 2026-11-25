@@ -15,6 +15,7 @@ import {
 
 import { MovieActions } from "../components/site/movie-actions";
 import { PosterPlaceholder, PosterRail, SectionHeader } from "../components/site/media";
+import { FaqSection } from "../components/site/faq-section";
 import { tmdb } from "../lib/tmdb";
 import { getHome, type AuteurCard } from "../lib/tmdb.api";
 import { fmtRuntime } from "../lib/tmdb-map";
@@ -534,7 +535,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.4,
         overview:
           "An executive at a Yokohama shoe company faces ruin when extortionists kidnap his chauffeur's son by mistake. A razor-sharp vertical study of moral class warfare.",
-        poster: "https://image.tmdb.org/t/p/w500/tgNjemQPG96uIezpiZqbuhYXIRv.jpg",
+        poster: "",
         backdrop: "https://image.tmdb.org/t/p/w1280/5n3j1sL4d5R6zY7j6f8g9h1k4k7.jpg",
         aestheticNote: "Meticulous widescreen Tohoscope staging and colored smokestack procedural editing.",
       },
@@ -550,7 +551,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
       "When Godard, Truffaut, Bergman, and Tarkovsky shattered conventional narrative structure, treating the camera as a pen to sculpt time and human psychology.",
     films: [
       {
-        id: 297,
+        id: 147,
         title: "The 400 Blows",
         year: "1959",
         director: "François Truffaut",
@@ -559,8 +560,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.2,
         overview:
           "A young Parisian boy misunderstood by his parents and oppressive teachers navigates petty delinquency before making a desperate escape toward the sea.",
-        poster: "https://image.tmdb.org/t/p/w500/4jYp8x6y7z8a9b0c1d2e3f4g5h.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/4jYp8x6y7z8a9b0c1d2e3f4g5h.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/12PuU23kkDLvTd0nb8hMlE3oShB.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/9w0Kk8Sleb4tkCFEUcvibMzaa16.jpg",
         aestheticNote: "The historic concluding freeze-frame on Antoine Doinel's gaze at the seashore.",
       },
       {
@@ -614,16 +615,16 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "High and Low",
     year: "1963",
     director: "Akira Kurosawa",
-    poster: "https://image.tmdb.org/t/p/w500/tgNjemQPG96uIezpiZqbuhYXIRv.jpg",
+    poster: "",
     overview: "An executive at a Yokohama shoe company faces ruin when extortionists kidnap his chauffeur's son by mistake. A vertical study of moral class warfare.",
     curatorInsight: "Kurosawa's Tohoscope staging visually divides Yokohama between Olympian hilltop luxury and hellish drug dens.",
   },
   {
-    id: 11466,
+    id: 36095,
     title: "Cure",
     year: "1997",
     director: "Kiyoshi Kurosawa",
-    poster: "https://image.tmdb.org/t/p/w500/m1yYkUaE3d4f5g6h7i8j9k0l1m.jpg",
+    poster: "",
     overview: "A wave of grisly murders is committed by ordinary citizens with an 'X' carved into their victims' throats, all linked to an amnesiac drifter.",
     curatorInsight: "A hypnotic, deeply terrifying masterclass in sound design and ambient existential dread. Bong Joon-ho's favorite film.",
   },
@@ -632,25 +633,25 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "La Haine",
     year: "1995",
     director: "Mathieu Kassovitz",
-    poster: "https://image.tmdb.org/t/p/w500/3qN2Q6Vv4q7m8zY5t8u6a7d5f4.jpg",
+    poster: "",
     overview: "24 relentless hours in the lives of three young men in the Paris suburbs after a violent riot. A ticking time-bomb about social gravity.",
     curatorInsight: "Pierre Aïm's crisp black-and-white cinematography and the iconic rooftop DJ cut scratching KRS-One with Édith Piaf.",
   },
   {
-    id: 576928,
+    id: 432011,
     title: "Super Deluxe",
     year: "2019",
     director: "Thiagarajan Kumararaja",
-    poster: "https://image.tmdb.org/t/p/w500/5k7m8zY5t8u6a7d5f4g8k3m2n1.jpg",
+    poster: "",
     overview: "Four disparate lives intersect in Chennai: an unfaithful wife, an estranged transgender parent, a disillusioned priest, and teenagers watching porn.",
     curatorInsight: "A fearless philosophical hyper-narrative exploring morality, alien contact, and cosmic absurdity in Tamil cinema.",
   },
   {
-    id: 652,
+    id: 17295,
     title: "The Battle of Algiers",
     year: "1966",
     director: "Gillo Pontecorvo",
-    poster: "https://image.tmdb.org/t/p/w500/9k8zY5t8u6a7d5f4g8k3m2n1p0.jpg",
+    poster: "",
     overview: "A gripping reenactment of the Algerian struggle for independence from French colonial rule in the winding maze of the Casbah.",
     curatorInsight: "Marcello Gatti's high-contrast newsreel grain was so convincing that American theaters posted disclaimers that zero documentary footage was used.",
   },
@@ -659,16 +660,16 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "Yi Yi",
     year: "2000",
     director: "Edward Yang",
-    poster: "https://image.tmdb.org/t/p/w500/4ZfsPcqkYkX7q5s6t7u8v9w0x1.jpg",
+    poster: "",
     overview: "A tender, monumental portrait of a middle-class Taiwanese family navigating love, mid-life regrets, and childhood across three generations.",
     curatorInsight: "Yang's gentle 8-year-old protagonist Yang-Yang takes photos of people's backs 'to show them what they cannot see.'",
   },
   {
-    id: 62206,
+    id: 60243,
     title: "A Separation",
     year: "2011",
     director: "Asghar Farhadi",
-    poster: "https://image.tmdb.org/t/p/w500/nJwQ5y7m8zY5t8u6a7d5f4g8k3.jpg",
+    poster: "",
     overview: "A married couple faced with a difficult decision to leave Iran or stay to care for an ailing parent spark a chain reaction of ethical dilemmas.",
     curatorInsight: "A Hitchcockian moral thriller constructed entirely around domestic courtrooms and conflicting human dignity.",
   },
@@ -677,7 +678,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "City of God",
     year: "2002",
     director: "Fernando Meirelles",
-    poster: "https://image.tmdb.org/t/p/w500/kGzFbGhp99zva6oZODW5atUtnqi.jpg",
+    poster: "",
     overview: "Two boys growing up in a violent Rio de Janeiro favela take different paths: one becomes a photographer, the other a ruthless drug kingpin.",
     curatorInsight: "César Charlone's blistering sun-drenched palette and Daniel Rezende's rhythmic syncopated editing redefined 21st-century action cinema.",
   },
@@ -745,7 +746,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
     era: "1983–Present",
     movement: "Tamil Sensory Realism & Visual Chiaroscuro",
     category: "Kollywood (Tamil)",
-    profile: "https://image.tmdb.org/t/p/h632/14zS3T8pD5N5Qf2I7i6xVd8Z.jpg",
+    profile: "https://image.tmdb.org/t/p/h632/iXRdku91Hp8nHSL3uWxnInxN6TH.jpg",
     biography:
       "Mani Ratnam revolutionized Indian popular cinema by wedding the kinetic realism of world cinema with profound socio-political themes, pioneering dramatic use of chiaroscuro lighting, naturalistic sync sound, and operatic human tragedies with P.C. Sreeram, Santosh Sivan, and A.R. Rahman.",
     knownFor: [
@@ -783,13 +784,13 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         genres: ["Drama", "History"],
       },
       {
-        id: 432011,
+        id: 40998,
         title: "Kannathil Muthamittal",
         year: "2002",
         rating: 8.2,
         votes: 1500,
-        poster: "",
-        backdrop: "",
+        poster: "https://image.tmdb.org/t/p/w500/eypuf9fEWnTH6cSx6Pm82QGqp4r.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/wwjEDqlzZ7V6pVORhvuHiiSqh7Z.jpg",
         overview: "An adopted young girl searches for her biological mother amidst the raging civil war in Sri Lanka.",
         genres: ["Drama", "War"],
       },
@@ -801,7 +802,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
     era: "1967–Present",
     movement: "Kinetic Guilt, Urban Street Violence & Spiritual Torment",
     category: "Hollywood",
-    profile: "https://image.tmdb.org/t/p/h632/9U9Y5GQuWX3Ebg39JdkRM52UMef.jpg",
+    profile: "https://image.tmdb.org/t/p/h632/g3DjfKsgZQWZiw30I20hZVk1oMX.jpg",
     biography:
       "The defining voice of American auteur cinema, known for rapid-fire camera kinetics, intense moral guilt, obsessive character studies, and legendary editing with Thelma Schoonmaker.",
     knownFor: [
@@ -828,13 +829,13 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         genres: ["Drama", "Crime"],
       },
       {
-        id: 1104,
+        id: 1578,
         title: "Raging Bull",
         year: "1980",
         rating: 8.2,
         votes: 4000,
-        poster: "",
-        backdrop: "",
+        poster: "https://image.tmdb.org/t/p/w500/1WV7WlTS8LI1L5NkCgjWT9GSW3O.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/tvNuhRlpRozDgsX1zR9gQ2aHv1X.jpg",
         overview: "The life of boxer Jake LaMotta, whose violence and temper that led him to the top in the ring destroyed his life outside of it.",
         genres: ["Drama"],
       },
@@ -857,7 +858,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
     era: "1943–1993",
     movement: "Dynamic Framing, Axis Weather & Moral Humanism",
     category: "Japanese Cinema",
-    profile: "https://image.tmdb.org/t/p/h632/3KuhQ6K93fB1N4T88c1o2m0L6a7.jpg",
+    profile: "https://image.tmdb.org/t/p/h632/ca8fRqLDfTJTCamLKHp70up23ET.jpg",
     biography:
       "Master of visual dynamism, multicamera setups, axial cutting, and weather-driven drama whose humanist epics forever transformed universal cinematic grammar.",
     knownFor: [
@@ -873,13 +874,13 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         genres: ["Action", "Drama"],
       },
       {
-        id: 593,
+        id: 548,
         title: "Rashomon",
         year: "1950",
         rating: 8.2,
         votes: 2100,
-        poster: "",
-        backdrop: "",
+        poster: "https://image.tmdb.org/t/p/w500/ijWibsAU1iBcCD8tuIZfTmDzMVE.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/tDn1dA52bQH9B85vilHeU7C83W1.jpg",
         overview: "The rape of a bride and the murder of her samurai husband are recalled by four different individuals from contradictory perspectives.",
         genres: ["Crime", "Drama", "Mystery"],
       },
@@ -913,7 +914,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
     era: "1998–Present",
     movement: "Temporal Architecture, Practical Scale & Cross-Cutting",
     category: "Hollywood",
-    profile: "https://image.tmdb.org/t/p/h632/xuAIuYSmsUzKlUMBFGVZaWsY3Z5.jpg",
+    profile: "https://image.tmdb.org/t/p/h632/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg",
     biography:
       "Pioneer of non-linear structural puzzles, practical grand-scale in-camera effects, and IMAX 70mm cinematic immersion.",
     knownFor: [
@@ -969,7 +970,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
     era: "1953–1999",
     movement: "Visionary Perfectionism, Symmetrical Composition & Satires",
     category: "Hollywood",
-    profile: "https://image.tmdb.org/t/p/h632/9s0XnS9zN5u88H8M8B5c4j7w0o.jpg",
+    profile: "https://image.tmdb.org/t/p/h632/yFT0VyIelI9aegZrsAwOG5iVP4v.jpg",
     biography:
       "Legendary for obsessive technical precision, single-point perspective compositions, and unflinching philosophical dissections of human nature.",
     knownFor: [
@@ -1025,9 +1026,6 @@ function Home() {
   const {
     heroes = [],
     hero,
-    featuredAuteur,
-    featuredAuteurs = [],
-    deepCut,
     deepCuts = [],
     rails = [],
     moods = [],
@@ -1234,24 +1232,36 @@ function Home() {
     }
   }, [activeDeckFilm?.id, currentAuteur?.knownFor, currentMovement?.films, movieArtworks]);
 
-  // 4. Curator's Deep Cut pool
+  // 4. Curator's Deep Cut pool — live TMDB results are authoritative.
+  // The curated archive only supplies copy/fallbacks; artwork is always fetched
+  // from TMDB so a stale hard-coded filename can never show a wrong poster.
   const deepCutsPool = useMemo(() => {
-    const combined: DeepCutEntry[] = [...DEEP_CUTS_ARCHIVE];
-    if (deepCuts && deepCuts.length > 0) {
-      for (const dc of deepCuts) {
-        if (!combined.some((c) => c.id === dc.id)) {
-          combined.push({
-            id: dc.id,
-            title: dc.title,
-            year: dc.year,
-            director: dc.director || "Unknown Master",
-            poster: dc.poster || "",
-            overview: dc.overview || "An under-seen masterwork from the global archive.",
-            curatorInsight: "Slipped into the archive for its exceptional compositional and thematic resonance.",
-          });
-        }
-      }
+    const combined: DeepCutEntry[] = [];
+
+    const pushEntry = (entry: DeepCutEntry) => {
+      if (!entry || combined.some((c) => c.id === entry.id)) return;
+      combined.push(entry);
+    };
+
+    for (const dc of deepCuts ?? []) {
+      const curated = DEEP_CUTS_ARCHIVE.find((a) => a.id === dc.id);
+      pushEntry({
+        id: dc.id,
+        title: dc.title,
+        year: dc.year,
+        director: dc.director || curated?.director || "Unknown Master",
+        poster: dc.poster || "",
+        overview: dc.overview || curated?.overview || "An under-seen masterwork from the global archive.",
+        curatorInsight:
+          curated?.curatorInsight ||
+          "Slipped into the archive for its exceptional compositional and thematic resonance.",
+      });
     }
+
+    for (const entry of DEEP_CUTS_ARCHIVE) {
+      pushEntry({ ...entry, poster: "" });
+    }
+
     return combined;
   }, [deepCuts]);
 
@@ -1260,12 +1270,53 @@ function Home() {
   );
   const activeDeepCut = deepCutsPool[deepCutIdx] || deepCutsPool[0];
 
+  // Resolve artwork for the active deep cut straight from TMDB (cached by id).
+  const [deepArtwork, setDeepArtwork] = useState<
+    Record<number, { poster: string | null; backdrop: string | null }>
+  >({});
+  const [deepPosterFailed, setDeepPosterFailed] = useState(false);
+
+  useEffect(() => {
+    setDeepPosterFailed(false);
+  }, [activeDeepCut?.id]);
+
+  useEffect(() => {
+    const id = activeDeepCut?.id;
+    if (!id || deepArtwork[id] !== undefined) return;
+
+    let mounted = true;
+    tmdb<{ poster_path?: string | null; backdrop_path?: string | null }>(`/movie/${id}`)
+      .then((data) => {
+        if (!mounted) return;
+        setDeepArtwork((prev) => ({
+          ...prev,
+          [id]: {
+            poster: data?.poster_path ? `https://image.tmdb.org/t/p/w500${data.poster_path}` : null,
+            backdrop: data?.backdrop_path
+              ? `https://image.tmdb.org/t/p/original${data.backdrop_path}`
+              : null,
+          },
+        }));
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setDeepArtwork((prev) => ({ ...prev, [id]: { poster: null, backdrop: null } }));
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeDeepCut?.id, deepArtwork]);
+
+  const activeDeepPoster =
+    deepArtwork[activeDeepCut?.id ?? -1]?.poster || activeDeepCut?.poster || null;
+
   const unearthAnotherDeepCut = () => {
     setDeepCutIdx((prev) => (prev + 1) % deepCutsPool.length);
   };
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-28 overflow-hidden">
+    <div className="space-y-8 sm:space-y-10 pb-0 overflow-hidden">
       {/* ─────────────────────────────────────────────────────────────
           01. DYNAMIC CINEMATIC HERO ("Tonight's Projection")
           Randomized opening projection on every visit/refresh.
@@ -1380,7 +1431,7 @@ function Home() {
                     href={`https://www.youtube.com/watch?v=${encodeURIComponent(activeHero.trailer)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all hover:bg-gold-soft hover:scale-[1.02]"
+                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
                   >
                     <Play className="size-3.5 fill-current" />
                     <span>Play Trailer</span>
@@ -1389,7 +1440,7 @@ function Home() {
                   <Link
                     to="/movie/$id"
                     params={{ id: String(activeHero.id) }}
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all hover:bg-gold-soft hover:scale-[1.02]"
+                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
                   >
                     <Play className="size-3.5 fill-current" />
                     <span>Play Trailer</span>
@@ -2054,7 +2105,7 @@ function Home() {
                   <Link
                     to="/movie/$id"
                     params={{ id: String(activeDeckFilm.id) }}
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold text-background shadow-md hover:bg-gold-soft transition"
+                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold text-background shadow-md transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
                   >
                     <span>Enter Film →</span>
                   </Link>
@@ -2156,10 +2207,11 @@ function Home() {
               params={{ id: String(activeDeepCut.id) }}
               className="group aspect-[2/3] w-48 sm:w-full overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl hover:ring-gold transition duration-300"
             >
-              {activeDeepCut.poster ? (
+              {activeDeepPoster && !deepPosterFailed ? (
                 <img
-                  src={activeDeepCut.poster.startsWith("http") ? activeDeepCut.poster.replace(/\/w\d+\//, "/w500/") : `https://image.tmdb.org/t/p/w500${activeDeepCut.poster.startsWith("/") ? activeDeepCut.poster : `/${activeDeepCut.poster}`}`}
+                  src={activeDeepPoster}
                   alt={activeDeepCut.title}
+                  onError={() => setDeepPosterFailed(true)}
                   className="size-full object-cover transition duration-500 group-hover:scale-105"
                 />
               ) : (
@@ -2223,7 +2275,7 @@ function Home() {
                     title: activeDeepCut.title,
                     year: activeDeepCut.year,
                     rating: 8.0,
-                    poster: activeDeepCut.poster,
+                    poster: activeDeepPoster,
                     genres: [],
                   } as unknown as MovieCard}
                 />
@@ -2250,7 +2302,7 @@ function Home() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
             <Link
               to="/discover"
-              className="rounded-full bg-gold px-8 py-3.5 font-sans text-xs font-semibold text-background shadow-lg shadow-gold/20 hover:bg-gold-soft transition"
+              className="rounded-full bg-gold px-8 py-3.5 font-sans text-xs font-semibold text-background shadow-lg shadow-gold/20 transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
             >
               Explore Full Cinema Atlas →
             </Link>
@@ -2263,6 +2315,27 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          08. FREQUENTLY ASKED QUESTIONS
+         ───────────────────────────────────────────────────────────── */}
+      <FaqSection
+        title="Frequently Asked Questions"
+        subtitle="Everything you need to know about exploring and tracking films on CineVerse."
+        className="pt-10 pb-0"
+        items={[
+          {
+            question: "What is CineVerse?",
+            answer:
+              "CineVerse is a living cinema universe and personal film journal for cinephiles. It brings together over a century of curated film history, definitive franchise sagas, global cinema movements (from Hollywood to Kollywood and French New Wave), dynamic auteur spotlights, and personal library tracking with Letterboxd import and annual Wrapped analytics.",
+          },
+          {
+            question: "How do I start tracking my movies?",
+            answer:
+              "You can mark any film as Watched, add it to your Watchlist, or pin it to your Favourites directly from any movie page or card. To log a watch date, rating, or personal review note, visit your Film Journal at Library → Diary & Journal and click 'Log a film', or import your existing watch history via Letterboxd CSV.",
+          },
+        ]}
+      />
     </div>
   );
 }

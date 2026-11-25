@@ -129,7 +129,7 @@ export function TrailerModal({
                   href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoKey)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-black"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-black transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
                 >
                   <ExternalLink className="size-4" /> Watch on YouTube
                 </a>

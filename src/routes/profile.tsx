@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { Cloud, HardDrive, LogOut, Mail, TriangleAlert } from "lucide-react";
 
 import { SectionHeader } from "../components/site/media";
+import { FaqSection } from "../components/site/faq-section";
 import { useAuth } from "../lib/auth";
 import { useLibrary } from "../lib/library";
 import type { Profile } from "../lib/library";
@@ -119,7 +120,7 @@ function AuthPanel() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background transition-colors hover:bg-gold-soft disabled:opacity-50"
+            className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 disabled:opacity-50"
           >
             <Mail className="size-3.5" />
             {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
@@ -132,6 +133,19 @@ function AuthPanel() {
     </div>
   );
 }
+
+const PROFILE_FAQS = [
+  {
+    question: "How is my data stored?",
+    answer:
+      "By default, your watchlist, ratings, and diary entries are saved locally in your browser's local storage for instant offline access. When you sign in with an email and password and Supabase is configured, your library automatically synchronizes securely to the cloud so you can access it across all your devices.",
+  },
+  {
+    question: "How do I delete my account?",
+    answer:
+      "If you are using local-only mode, clearing your browser data or using the reset options in your film journal purges your local library. If you have an authenticated account, you can sign out anytime or contact support / execute an account deletion to purge your remote Supabase user data and profile.",
+  },
+];
 
 function ProfilePage() {
   const { user, configured, signOut } = useAuth();
@@ -151,7 +165,7 @@ function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 pt-12 pb-0 sm:px-8">
         <AuthPanel />
 
         <section className="mt-14">
@@ -180,12 +194,19 @@ function ProfilePage() {
             ))}
           </div>
         </section>
+
+        <FaqSection
+          title="Account & Data FAQ"
+          subtitle="Answers about cloud synchronization, browser storage, and account controls."
+          items={PROFILE_FAQS}
+          className="px-0 pt-12 pb-0"
+        />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8">
+    <div className="mx-auto max-w-[1400px] px-4 pt-12 pb-0 sm:px-8">
       <section className="grid gap-8 md:grid-cols-[200px_1fr]">
         <div className="grid aspect-square place-items-center rounded-xl bg-gradient-to-br from-gold-soft/60 to-surface-2 font-display text-5xl text-background ring-1 ring-border/60">
           {profile.name.slice(0, 1).toUpperCase()}
@@ -262,7 +283,7 @@ function ProfilePage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
-                  className="rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background hover:bg-gold-soft"
+                  className="rounded-xl bg-gold px-5 py-2.5 font-sans text-xs tracking-wide text-background transition-transform duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
                 >
                   Save profile
                 </button>
@@ -338,11 +359,11 @@ function ProfilePage() {
         <section className="mt-14">
           <SectionHeader title="Favourite four" subtitle="Pinned to your profile" />
           <div className="flex gap-4 overflow-x-auto pb-2 hide-scrollbar">
-            {favorites.slice(0, 8).map((f) => (
-              <Link key={f.id} to="/movie/$id" params={{ id: String(f.id) }} className="w-32 shrink-0">
-                <div className="aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-border/60 hover:ring-gold/60">
+            {favorites.slice(0, 4).map((f) => (
+              <Link key={f.id} to="/movie/$id" params={{ id: String(f.id) }} className="group w-32 shrink-0">
+                <div className="aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-border/60 transition-transform duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60">
                   {f.poster ? (
-                    <img src={f.poster} alt={f.title} loading="lazy" className="size-full object-cover" />
+                    <img src={f.poster} alt={f.title} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : null}
                 </div>
                 <div className="mt-2 font-display text-xs text-foreground">{f.title}</div>
@@ -369,6 +390,13 @@ function ProfilePage() {
           </ul>
         </section>
       ) : null}
+
+      <FaqSection
+        title="Account & Data FAQ"
+        subtitle="Answers about cloud synchronization, browser storage, and account controls."
+        items={PROFILE_FAQS}
+        className="px-0 pt-12 pb-0"
+      />
     </div>
   );
 }
