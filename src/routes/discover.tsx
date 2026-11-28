@@ -318,22 +318,24 @@ function Discover() {
           <span className="font-mono text-[0.62rem] uppercase tracking-wider text-muted-foreground mr-1">
             Browse Presets:
           </span>
-          {CURATION_PRESETS.map((p) => {
-            const isActive = (!search.preset && p.id === "all") || search.preset === p.id;
-            return (
-              <button
-                key={p.id}
-                onClick={() => set({ preset: p.id === "all" ? undefined : p.id, q: undefined })}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-[0.68rem] tracking-wider transition ${
-                  isActive
-                    ? "border-gold bg-gold/20 text-gold font-semibold"
-                    : "border-border/60 bg-surface text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
+          <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 hide-scrollbar sm:contents">
+            {CURATION_PRESETS.map((p) => {
+              const isActive = (!search.preset && p.id === "all") || search.preset === p.id;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => set({ preset: p.id === "all" ? undefined : p.id, q: undefined })}
+                  className={`shrink-0 rounded-lg border px-3 py-1.5 font-mono text-[0.68rem] tracking-wider transition ${
+                    isActive
+                      ? "border-gold bg-gold/20 text-gold font-semibold"
+                      : "border-border/60 bg-surface text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : null}
 
@@ -347,7 +349,7 @@ function Discover() {
             <span className="label-mono mr-1">Decade:</span>
             <button
               onClick={() => set({ decade: undefined })}
-              className={`font-mono text-xs px-2.5 py-1 rounded transition ${
+              className={`font-mono text-xs px-3 py-1.5 rounded transition sm:px-2.5 sm:py-1 ${
                 !search.decade
                   ? "bg-gold/15 text-gold font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -359,7 +361,7 @@ function Discover() {
               <button
                 key={d.value}
                 onClick={() => set({ decade: search.decade === d.value ? undefined : d.value })}
-                className={`font-mono text-xs px-2.5 py-1 rounded transition ${
+                className={`font-mono text-xs px-3 py-1.5 rounded transition sm:px-2.5 sm:py-1 ${
                   search.decade === d.value
                     ? "bg-gold/20 text-gold font-semibold"
                     : "text-muted-foreground hover:text-foreground"
@@ -375,7 +377,7 @@ function Discover() {
             <span className="label-mono mr-1">Genre:</span>
             <button
               onClick={() => set({ genre: undefined })}
-              className={`rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-wider transition ${
+              className={`rounded-full border px-3 py-1.5 font-mono text-xs tracking-wider transition sm:px-2.5 sm:py-1 sm:text-[0.62rem] ${
                 !search.genre
                   ? "border-gold bg-gold/15 text-gold font-semibold"
                   : "border-border/50 text-muted-foreground hover:text-foreground"
@@ -389,7 +391,7 @@ function Discover() {
                 <button
                   key={id}
                   onClick={() => set({ genre: search.genre === Number(id) ? undefined : Number(id) })}
-                  className={`rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-wider transition ${
+                  className={`rounded-full border px-3 py-1.5 font-mono text-xs tracking-wider transition sm:px-2.5 sm:py-1 sm:text-[0.62rem] ${
                     search.genre === Number(id)
                       ? "border-gold bg-gold/15 text-gold font-semibold"
                       : "border-border/50 text-muted-foreground hover:text-foreground"

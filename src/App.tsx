@@ -99,7 +99,7 @@ export default function App() {
           <LibraryProvider>
             <div className="flex min-h-screen flex-col bg-background">
               <Navbar />
-              <main className="flex-1">
+              <main className="flex-1 overflow-x-hidden">
                 <Routes>
                   <Route path="/" element={<HomeRoute.Element />} />
                   <Route path="/about" element={<AboutRoute.Element />} />

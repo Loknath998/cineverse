@@ -46,6 +46,9 @@ export function Navbar() {
   const [results, setResults] = useState<SearchResults>({ films: [], people: [], collections: [] });
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [compactSearch, setCompactSearch] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
   const [scrolled, setScrolled] = useState(false);
   const [themeNotice, setThemeNotice] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 340 });
@@ -76,6 +79,15 @@ export function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Keep the search hint readable on narrow phones without changing desktop.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setCompactSearch(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   // Keyboard shortcut '/' to focus search
@@ -174,7 +186,7 @@ export function Navbar() {
           : "border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-1.5 px-4 sm:gap-4 sm:px-6 lg:px-8">
         {/* Mobile menu trigger */}
         <button
           type="button"
@@ -240,7 +252,7 @@ export function Navbar() {
                 setQ(e.target.value);
                 setSearchOpen(true);
               }}
-              placeholder="Search films, filmmakers…"
+              placeholder={compactSearch ? "Search..." : "Search films, filmmakers…"}
               aria-label="Search films and filmmakers"
               className="w-full min-w-0 bg-transparent font-sans text-xs text-foreground outline-none placeholder:text-muted-foreground"
             />
@@ -377,37 +389,37 @@ export function Navbar() {
           <span>Stats</span>
         </Link>
 
-        {/* Theme control — permanently dark, kept as a wink */}
+        {/* Theme control — permanently dark, kept as a wink (compact on phones) */}
         <div className="relative shrink-0">
           <button
             type="button"
             onClick={showThemeNotice}
             aria-label="Theme locked to dark mode"
             title="Cinema belongs to dark places"
-            className="group flex h-8 items-center gap-0.5 rounded-full border border-border/70 bg-surface p-0.5 text-muted-foreground transition hover:border-gold/60"
+            className="group flex h-7 items-center gap-0.5 rounded-full border border-border/70 bg-surface p-0.5 text-muted-foreground transition hover:border-gold/60 sm:h-8"
           >
-            <span className="grid size-6 place-items-center rounded-full text-muted-foreground/45">
-              <Sun className="size-3.5" aria-hidden="true" />
+            <span className="grid size-5 place-items-center rounded-full text-muted-foreground/45 sm:size-6">
+              <Sun className="size-3 sm:size-3.5" aria-hidden="true" />
             </span>
-            <span className="grid size-6 place-items-center rounded-full bg-surface-2 text-gold shadow-sm">
-              <Moon className="size-3.5" aria-hidden="true" />
+            <span className="grid size-5 place-items-center rounded-full bg-surface-2 text-gold shadow-sm sm:size-6">
+              <Moon className="size-3 sm:size-3.5" aria-hidden="true" />
             </span>
           </button>
           {themeNotice ? (
             <div
               role="status"
-              className="absolute right-0 top-full z-[80] mt-2 w-max max-w-[220px] rounded-lg border border-gold/40 bg-surface px-3 py-2 font-sans text-[0.65rem] leading-snug text-foreground shadow-xl shadow-black/40 animate-in fade-in slide-in-from-top-1 duration-150"
+              className="absolute right-0 top-full z-[80] mt-2 w-max max-w-[min(220px,calc(100vw-2rem))] rounded-lg border border-gold/40 bg-surface px-3 py-2 font-sans text-[0.65rem] leading-snug text-foreground shadow-xl shadow-black/40 animate-in fade-in slide-in-from-top-1 duration-150"
             >
               {THEME_LOCKED_MESSAGE}
             </div>
           ) : null}
         </div>
 
-        {/* Profile Avatar */}
+        {/* Profile Avatar — right of the theme toggle on every breakpoint */}
         <Link
           to="/profile"
           aria-label="Your cinephile profile"
-          className="grid size-8 shrink-0 place-items-center rounded-full border border-border/70 bg-surface text-foreground transition-all hover:border-gold/60 hover:text-gold"
+          className="grid size-7 shrink-0 place-items-center rounded-full border border-border/70 bg-surface text-foreground transition-all hover:border-gold/60 hover:text-gold sm:size-8"
         >
           <User className="size-3.5" />
         </Link>

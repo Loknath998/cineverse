@@ -192,7 +192,7 @@ function PersonPage() {
       <section className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr]">
         {/* Left Column: Portrait, Quick Stats, Journal History */}
         <div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-2xl bg-surface-2">
+          <div className="mx-auto w-36 overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-2xl bg-surface-2 sm:w-44 md:mx-0 md:w-auto">
             <Portrait
               src={p.profile}
               name={p.name}

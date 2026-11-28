@@ -1008,7 +1008,7 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         genres: ["Science Fiction", "Crime"],
       },
       {
-        id: 238,
+        id: 3175,
         title: "Barry Lyndon",
         year: "1975",
         rating: 8.0,
@@ -1327,7 +1327,7 @@ function Home() {
         <section
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative isolate min-h-[440px] h-[58vh] max-h-[580px] w-full overflow-hidden bg-background text-foreground"
+          className="relative isolate min-h-[60vh] w-full overflow-hidden bg-background text-foreground md:h-[58vh] md:max-h-[580px] md:min-h-[440px]"
         >
           {/* Stacked Backdrop Crossfade Layers */}
           <div className="absolute inset-0 z-0 select-none">
@@ -1372,9 +1372,17 @@ function Home() {
             <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-background/70 to-transparent pointer-events-none" />
           </div>
 
+          {/* Mobile-only tap target: backdrop & logo open the film (hidden on desktop) */}
+          <Link
+            to="/movie/$id"
+            params={{ id: String(activeHero.id) }}
+            aria-label={`Open ${activeHero.title}`}
+            className="absolute inset-0 z-[5] md:hidden"
+          />
+
           {/* Foreground Hero Information */}
-          <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-4 pb-6 pt-10 sm:px-8 sm:pb-8">
-            <div className="max-w-2xl sm:max-w-3xl space-y-2.5 sm:space-y-3">
+          <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-4 pb-6 pt-10 max-md:min-h-[60vh] max-md:pointer-events-none sm:px-8 sm:pb-8">
+            <div className="max-w-2xl sm:max-w-3xl space-y-1.5 sm:space-y-3">
               <div className="font-mono text-[0.68rem] sm:text-xs uppercase tracking-[0.25em] text-gold font-semibold flex items-center gap-2">
                 <span className="inline-block size-1.5 rounded-full bg-gold animate-pulse" />
                 <span>Tonight's Projection</span>
@@ -1389,7 +1397,7 @@ function Home() {
                     onError={() =>
                       setHeroLogos((prev) => ({ ...prev, [activeHero.id]: null }))
                     }
-                    className="max-h-[75px] sm:max-h-[105px] w-auto max-w-[280px] sm:max-w-[380px] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] filter transition-all duration-300"
+                    className="max-h-[72px] sm:max-h-[105px] w-auto max-w-[300px] sm:max-w-[380px] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] filter transition-all duration-300"
                   />
                 </div>
               ) : (
@@ -1399,16 +1407,16 @@ function Home() {
               )}
 
               {activeHero.tagline ? (
-                <p className="font-display text-sm sm:text-base italic text-gold-soft leading-snug">
+                <p className="max-md:hidden font-display text-sm sm:text-base italic text-gold-soft leading-snug">
                   {activeHero.tagline}
                 </p>
               ) : activeHero.director ? (
-                <p className="font-display text-sm sm:text-base italic text-gold-soft leading-snug">
+                <p className="max-md:hidden font-display text-sm sm:text-base italic text-gold-soft leading-snug">
                   A film by {activeHero.director}
                 </p>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 font-mono text-[0.7rem] sm:text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-3 font-mono text-[0.68rem] sm:text-xs text-muted-foreground">
                 <span className="text-foreground font-semibold">{activeHero.year}</span>
                 <span className="opacity-30">·</span>
                 <span>{fmtRuntime(activeHero.runtime)}</span>
@@ -1425,13 +1433,14 @@ function Home() {
                 {activeHero.overview}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1 max-md:pointer-events-auto sm:gap-3">
                 {activeHero.trailer ? (
                   <a
                     href={`https://www.youtube.com/watch?v=${encodeURIComponent(activeHero.trailer)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 sm:px-6 sm:py-2.5"
                   >
                     <Play className="size-3.5 fill-current" />
                     <span>Play Trailer</span>
@@ -1440,7 +1449,8 @@ function Home() {
                   <Link
                     to="/movie/$id"
                     params={{ id: String(activeHero.id) }}
-                    className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2 font-sans text-xs font-semibold tracking-wide text-background shadow-lg shadow-gold/20 transition-all duration-200 hover:scale-105 hover:bg-gold-soft active:scale-95 sm:px-6 sm:py-2.5"
                   >
                     <Play className="size-3.5 fill-current" />
                     <span>Play Trailer</span>
@@ -1450,18 +1460,20 @@ function Home() {
                 <Link
                   to="/movie/$id"
                   params={{ id: String(activeHero.id) }}
-                  className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/60 px-5 py-2.5 font-sans text-xs font-medium text-foreground backdrop-blur-sm transition hover:border-gold/60 hover:text-gold"
+                  className="hidden items-center gap-2 rounded-full border border-border/80 bg-surface/60 px-4 py-2 font-sans text-xs font-medium text-foreground backdrop-blur-sm transition hover:border-gold/60 hover:text-gold sm:px-5 sm:py-2.5 md:inline-flex"
                 >
                   <span>Film details</span>
                 </Link>
 
-                <MovieActions movie={activeHero} />
+                <div className="hidden md:contents">
+                  <MovieActions movie={activeHero} />
+                </div>
               </div>
             </div>
 
             {/* Slide Navigation & Timing Progress Bar (The Dashes) */}
-            <div className="mt-4 sm:mt-5 flex items-center justify-between border-t border-border/20 pt-3">
-              <div className="flex items-center gap-2 sm:gap-3">
+            <div className="mt-3 flex items-center justify-between border-t-0 pt-0 max-md:pointer-events-auto sm:mt-5 sm:border-t sm:border-border/20 sm:pt-3">
+              <div className="flex items-center gap-1.5 sm:gap-3">
                 {heroList.slice(0, 10).map((h, idx) => (
                   <button
                     key={h.id || idx}
@@ -1470,7 +1482,7 @@ function Home() {
                     aria-label={`Jump to projection ${idx + 1}: ${h.title}`}
                     className="group relative flex flex-col items-start gap-1 py-1"
                   >
-                    <div className="h-1.5 w-7 sm:w-10 rounded-full bg-foreground/20 overflow-hidden">
+                    <div className="h-1.5 w-4 sm:w-10 rounded-full bg-foreground/20 overflow-hidden">
                       <div
                         className={`h-full rounded-full bg-gold transition-all ease-linear ${
                           heroIndex === idx ? "w-full" : "w-0"
@@ -2205,7 +2217,7 @@ function Home() {
             <Link
               to="/movie/$id"
               params={{ id: String(activeDeepCut.id) }}
-              className="group aspect-[2/3] w-48 sm:w-full overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl hover:ring-gold transition duration-300"
+              className="group mx-auto aspect-[2/3] w-56 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl hover:ring-gold transition duration-300 sm:mx-0 sm:w-full"
             >
               {activeDeepPoster && !deepPosterFailed ? (
                 <img
@@ -2219,7 +2231,7 @@ function Home() {
               )}
             </Link>
 
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold font-semibold">
@@ -2250,7 +2262,7 @@ function Home() {
                 </div>
               ) : null}
 
-              <p className="font-serif text-sm sm:text-base leading-relaxed text-foreground/85 max-w-3xl">
+              <p className="font-serif text-sm sm:text-base leading-relaxed text-foreground/85 max-w-3xl line-clamp-4 md:line-clamp-none">
                 {activeDeepCut.overview}
               </p>
 
@@ -2260,11 +2272,11 @@ function Home() {
                 </div>
               ) : null}
 
-              <div className="flex items-center gap-4 pt-2">
+              <div className="flex flex-col-reverse items-stretch gap-3 pt-2 md:flex-row md:items-center md:gap-4">
                 <Link
                   to="/movie/$id"
                   params={{ id: String(activeDeepCut.id) }}
-                  className="inline-flex items-center gap-2 font-mono text-xs text-gold uppercase tracking-wider font-semibold hover:underline"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-4 py-3 font-mono text-xs text-gold uppercase tracking-wider font-semibold transition hover:bg-gold hover:text-background md:w-auto md:justify-start md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-0 md:hover:bg-transparent md:hover:text-gold md:hover:underline"
                 >
                   <span>Enter the Film Experience</span>
                   <ArrowRight className="size-3.5" />

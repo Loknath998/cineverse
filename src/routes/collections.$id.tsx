@@ -189,7 +189,7 @@ function CollectionDetail() {
                   <PosterPlaceholder title={m.title} year={m.year} genre={m.genres?.[0] ?? m.director} />
                 )}
               </Link>
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="font-mono text-[0.6rem] text-gold">
                     {String(i + 1).padStart(2, "0")}

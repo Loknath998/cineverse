@@ -23,10 +23,10 @@ export function MovieActions({ movie }: { movie: Target }) {
   const [note, setNote] = useState(notes[movie.id] ?? "");
 
   const base =
-    "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 font-sans text-xs tracking-wide transition-colors";
+    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 font-sans text-xs tracking-wide transition-colors sm:gap-2 sm:px-4 sm:py-2.5";
 
   return (
-    <div className="relative flex flex-wrap items-center gap-2">
+    <div className="relative flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 hide-scrollbar sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
       <button
         onClick={() => toggle("watchlist", entry)}
         aria-pressed={ready && has("watchlist", movie.id)}
@@ -76,7 +76,7 @@ export function MovieActions({ movie }: { movie: Target }) {
           {myRating ? `Your rating ${myRating}` : "Rate"}
         </button>
         {open ? (
-          <div className="absolute left-0 z-30 mt-2 grid w-[184px] grid-cols-5 gap-1 rounded-xl border border-border bg-surface p-2 shadow-xl sm:flex sm:w-auto">
+          <div className="fixed inset-x-4 bottom-24 z-[90] grid grid-cols-5 gap-1.5 rounded-2xl border border-border bg-surface p-3 shadow-2xl sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:z-30 sm:mt-2 sm:flex sm:w-auto sm:gap-1 sm:rounded-xl sm:p-2 sm:shadow-xl">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <button
                 key={n}
@@ -105,7 +105,7 @@ export function MovieActions({ movie }: { movie: Target }) {
       </button>
 
       {noteOpen ? (
-        <div className="absolute left-0 top-full z-40 mt-2 w-[min(92vw,360px)] rounded-2xl border border-border bg-surface p-4 shadow-2xl">
+        <div className="fixed inset-x-4 bottom-24 z-[90] w-auto rounded-2xl border border-border bg-surface p-4 shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(92vw,360px)]">
           <div className="label-mono">Private movie note</div>
           <textarea
             value={note}

@@ -187,10 +187,10 @@ function MoviePage() {
           </nav>
 
           {/* Core Film Stage: Poster + Full Identity + Direct Synopsis */}
-          <div className="grid gap-8 md:grid-cols-[260px_1fr] lg:gap-12 lg:grid-cols-[320px_1fr] items-start">
+          <div className="grid grid-cols-[120px_1fr] items-start gap-x-4 gap-y-5 sm:grid-cols-[150px_1fr] md:grid-cols-[260px_1fr] md:gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
             {/* Left: Focal Artwork Poster */}
-            <div className="w-52 sm:w-64 md:w-full space-y-4">
-              <div className="aspect-[2/3] overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl shadow-black/40">
+            <div className="w-full min-w-0 space-y-4 max-md:contents max-md:space-y-0">
+              <div className="aspect-[2/3] w-full max-md:col-start-1 max-md:row-start-1 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border/50 shadow-2xl shadow-black/40 md:mx-0 md:w-full">
                 {m.poster ? (
                   <img
                     src={m.poster}
@@ -205,7 +205,7 @@ function MoviePage() {
               </div>
 
               {/* Action Controls & Trailer */}
-              <div className="space-y-3">
+              <div className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-2 mx-auto w-full max-w-md space-y-3 md:max-w-none">
                 <MovieActions movie={m} />
 
                 {m.trailer ? (
@@ -223,41 +223,62 @@ function MoviePage() {
             </div>
 
             {/* Right: Title, Director, Core Metadata & Direct Synopsis */}
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <div className="flex min-h-[64px] items-center sm:min-h-[120px] md:min-h-[140px]">
-                  {logoState === "loading" ? (
-                    <div
-                      aria-hidden="true"
-                      className="w-full max-w-[320px] animate-pulse space-y-3 py-2 sm:max-w-[480px]"
-                    >
-                      <div className="h-8 w-4/5 rounded-md bg-surface-2 sm:h-11" />
-                      <div className="h-7 w-3/5 rounded-md bg-surface-2/80 sm:h-10" />
-                    </div>
-                  ) : logoState === "ready" && logoUrl ? (
-                    <img
-                      src={logoUrl}
-                      alt={m.title}
-                      onError={() => setLogoState("none")}
-                      className="max-h-[100px] w-auto max-w-[320px] object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] filter animate-in fade-in duration-500 sm:max-h-[135px] sm:max-w-[480px] md:max-h-[150px]"
-                    />
-                  ) : (
-                    <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl text-foreground font-bold tracking-tight leading-[0.95] animate-in fade-in duration-300">
-                      {m.title}
-                    </h1>
-                  )}
+            <div className="min-w-0 max-md:contents max-md:space-y-0 md:flex md:flex-col md:gap-6">
+              <div className="max-md:col-start-2 max-md:row-start-1 space-y-2 md:contents md:space-y-0">
+                <div className="space-y-2 md:order-1">
+                  <div className="flex min-h-[64px] items-center justify-start sm:min-h-[120px] md:min-h-[140px]">
+                    {logoState === "loading" ? (
+                      <div
+                        aria-hidden="true"
+                        className="w-full max-w-full animate-pulse space-y-3 py-2 md:max-w-[480px]"
+                      >
+                        <div className="h-8 w-4/5 rounded-md bg-surface-2 sm:h-11" />
+                        <div className="h-7 w-3/5 rounded-md bg-surface-2/80 sm:h-10" />
+                      </div>
+                    ) : logoState === "ready" && logoUrl ? (
+                      <img
+                        src={logoUrl}
+                        alt={m.title}
+                        onError={() => setLogoState("none")}
+                        className="max-h-[72px] w-auto max-w-full object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] filter animate-in fade-in duration-500 sm:max-h-[100px] md:max-h-[150px] md:max-w-[480px]"
+                      />
+                    ) : (
+                      <h1 className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-foreground font-bold tracking-tight leading-[0.95] break-words animate-in fade-in duration-300">
+                        {m.title}
+                      </h1>
+                    )}
+                  </div>
+
+                  {m.tagline ? (
+                    <p className="font-display text-base sm:text-xl italic text-gold-soft">
+                      “{m.tagline}”
+                    </p>
+                  ) : null}
                 </div>
 
-                {m.tagline ? (
-                  <p className="font-display text-base sm:text-xl italic text-gold-soft">
-                    “{m.tagline}”
-                  </p>
-                ) : null}
+                {/* Core Metadata Row */}
+                <div className="md:order-3 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
+                  <span className="text-foreground font-semibold">{m.year}</span>
+                  <span className="opacity-30">·</span>
+                  <span>{fmtRuntime(m.runtime)}</span>
+                  <span className="opacity-30">·</span>
+                  <span>{m.genres.slice(0, 3).join(" / ")}</span>
+                  <span className="opacity-30">·</span>
+                  <span className="text-gold font-medium">★ {m.rating.toFixed(1)} TMDB</span>
+                  {m.language ? (
+                    <>
+                      <span className="opacity-30">·</span>
+                      <span className="rounded bg-surface px-2 py-0.5 text-[0.68rem] ring-1 ring-border/50 uppercase">
+                        {m.language}
+                      </span>
+                    </>
+                  ) : null}
+                </div>
               </div>
 
               {/* Director Attribution */}
               {m.director && m.directorId ? (
-                <div className="pt-0.5">
+                <div className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-3 pt-0.5 md:order-2">
                   <Link
                     to="/person/$id"
                     params={{ id: String(m.directorId) }}
@@ -274,28 +295,9 @@ function MoviePage() {
                 </div>
               ) : null}
 
-              {/* Core Metadata Row */}
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
-                <span className="text-foreground font-semibold">{m.year}</span>
-                <span className="opacity-30">·</span>
-                <span>{fmtRuntime(m.runtime)}</span>
-                <span className="opacity-30">·</span>
-                <span>{m.genres.slice(0, 3).join(" / ")}</span>
-                <span className="opacity-30">·</span>
-                <span className="text-gold font-medium">★ {m.rating.toFixed(1)} TMDB</span>
-                {m.language ? (
-                  <>
-                    <span className="opacity-30">·</span>
-                    <span className="rounded bg-surface px-2 py-0.5 text-[0.68rem] ring-1 ring-border/50 uppercase">
-                      {m.language}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-
               {/* WHAT IS THIS MOVIE? — Primary Overview & Synopsis */}
               {m.overview ? (
-                <div className="space-y-2 pt-2 border-t border-border/40">
+                <div className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-4 space-y-2 pt-2 border-t border-border/40 md:order-4">
                   <span className="font-mono text-[0.65rem] uppercase tracking-widest text-gold font-semibold">
                     Synopsis
                   </span>
@@ -306,7 +308,7 @@ function MoviePage() {
               ) : null}
 
               {/* Production Ledger & Streaming Providers in Primary View */}
-              <div className="grid gap-6 sm:grid-cols-2 pt-4 border-t border-border/40">
+              <div className="max-md:col-span-2 max-md:col-start-1 max-md:row-start-5 grid gap-6 sm:grid-cols-2 pt-4 border-t border-border/40 md:order-5">
                 <div className="space-y-2">
                   <span className="font-mono text-[0.62rem] uppercase tracking-wider text-muted-foreground font-semibold">
                     Production Archive
