@@ -43,7 +43,7 @@ export const Route = createRoute({
    Only monumental landmark cinema with verified high-resolution
    TMDB artwork. Picked dynamically on refresh.
    ───────────────────────────────────────────────────────────── */
-export const GOAT_HERO_MOVIES: (MovieCard & { trailer?: string | null; directorId?: number | null; tagline?: string | null })[] = [
+export const GOAT_HERO_MOVIES: (MovieCard & { trailer?: string | null; directorId?: number | null; tagline?: string | null; backdropPosition?: string | null })[] = [
   {
     id: 693134,
     title: "Dune: Part Two",
@@ -178,6 +178,7 @@ export const GOAT_HERO_MOVIES: (MovieCard & { trailer?: string | null; directorI
       "A young boy witnesses his father's brutal murder by corrupt police, flees to the slums of Bombay, and rises through mutual solidarity and violence to become an untouchable don and protector of the migrant Tamil community.",
     poster: "https://image.tmdb.org/t/p/w500/hnCKKPG5VkUiGQV0DTniyMTEZsT.jpg",
     backdrop: "https://image.tmdb.org/t/p/original/u4iRTMD0oJPUP2kjmH3XIEhsDKF.jpg",
+    backdropPosition: "object-[18%_center] md:object-top",
     trailer: "z5E_14jL3e8",
   },
   {
@@ -468,8 +469,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.2,
         overview:
           "A mentally unstable Vietnam veteran works the night shift as a New York cabbie, witnessing the city's decay until violence becomes his only absolution.",
-        poster: "https://image.tmdb.org/t/p/w500/ekstpH69PgBhRCR1RUTjcqAwHmr.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/7eLq8N6M0Z2uQ8V4g7h3k5x8d9j.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/ekstpH614fwDX8DUln1a2Opz0N8.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/9uddYYTNcLWpzUkl5iw1RUYhLhY.jpg",
         aestheticNote: "Bernard Herrmann's mournful saxophone echoing through steam grates and red neon rain.",
       },
       {
@@ -823,8 +824,8 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         year: "1990",
         rating: 8.5,
         votes: 13000,
-        poster: "",
-        backdrop: "",
+        poster: "https://image.tmdb.org/t/p/w500/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/6qgSKYgkHLL0vAVbsqRfo8KmZgL.jpg",
         overview: "The rise and fall of mob associate Henry Hill and his friends over three decades in the New York underworld.",
         genres: ["Drama", "Crime"],
       },
@@ -845,8 +846,8 @@ export const GOAT_AUTEURS: AuteurCard[] = [
         year: "2006",
         rating: 8.2,
         votes: 14500,
-        poster: "",
-        backdrop: "",
+        poster: "https://image.tmdb.org/t/p/w500/nT97ifVT2J1yMQmeq20Qblg61T.jpg",
+        backdrop: "https://image.tmdb.org/t/p/original/6WRrGYalXXveItfpnipYdayFkQB.jpg",
         overview: "An undercover cop and a mole in the police attempt to identify each other while infiltrating an Irish gang in South Boston.",
         genres: ["Drama", "Thriller", "Crime"],
       },
@@ -1348,7 +1349,7 @@ function Home() {
                       alt=""
                       aria-hidden="true"
                       onError={() => setFailedHeroBackdrops((prev) => new Set(prev).add(h.id))}
-                      className="size-full object-cover object-top opacity-75 dark:opacity-85 transition-transform duration-1000 ease-out scale-100"
+                      className={`size-full object-cover ${(h as any).backdropPosition || (h.id === 29971 ? "object-[18%_center] md:object-top" : "object-center md:object-top")} opacity-75 dark:opacity-85 transition-transform duration-1000 ease-out scale-100`}
                     />
                   ) : (
                     <div className="size-full bg-gradient-to-br from-stone-900 via-stone-950 to-neutral-900 relative">

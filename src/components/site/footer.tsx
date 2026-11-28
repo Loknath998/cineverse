@@ -22,7 +22,7 @@ const FOOTER_GROUPS = [
     links: [
       {
         label: "GitHub",
-        href: "https://github.com/Loknath998/cineverse-react",
+        href: "https://github.com/Loknath998",
         external: true,
       },
       { label: "About CineVerse", to: "/about" },
