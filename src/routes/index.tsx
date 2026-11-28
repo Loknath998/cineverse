@@ -349,7 +349,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.5,
         overview:
           "The epic rise and moral decay of Velu Naicker across Bombay's slums. A monumental synthesis of Indian melodrama and Godfather-scale tragic realism.",
-        poster: "https://image.tmdb.org/t/p/w500/zmr611Q4JGZEDKvsT8tfuDLB4nG.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/hnCKKPG5VkUiGQV0DTniyMTEZsT.jpg",
         backdrop: "https://image.tmdb.org/t/p/w1280/u4iRTMD0oJPUP2kjmH3XIEhsDKF.jpg",
         aestheticNote: "Sreeram's amber dust, deep silhouettes, and Kamal Haasan's generational aging.",
       },
@@ -363,8 +363,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.3,
         overview:
           "A modern retelling of the Mahabharata's Karna-Duryodhana brotherhood set against the brutal rain-slicked docklands of Madras.",
-        poster: "https://image.tmdb.org/t/p/w500/e9g7NfU1m4b8u9h3k5x8d9j7m2.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/u4iRTMD0oJPUP2kjmH3XIEhsDKF.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/dpF1Ck1UvpW0ItT1EoX0xNYEhS8.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/zmr611Q4JGZEDKvsT8tfuDLB4nG.jpg",
         aestheticNote: "Santosh Sivan's flaming crimson suns and Ilaiyaraaja's immortal string orchestration.",
       },
       {
@@ -377,7 +377,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.4,
         overview:
           "The intertwining brotherhood, rivalry, and ideological collision between a charismatic movie star and an oratorical poet in post-independence Tamil Nadu.",
-        poster: "https://image.tmdb.org/t/p/w500/mGZY68Ab7QeVedY4jWZ6H2xeYaD.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/meBNe0IHOhYNjNna2YlxXQ3iwvL.jpg",
         backdrop: "https://image.tmdb.org/t/p/w1280/mGZY68Ab7QeVedY4jWZ6H2xeYaD.jpg",
         aestheticNote: "360-degree fluid circular master shots by Santosh Sivan and A.R. Rahman's jazz-carnatic score.",
       },
@@ -402,7 +402,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.1,
         overview:
           "Two detectives clash and unravel while investigating South Korea's first serial murder cases in a rural province suffocating under military curfew.",
-        poster: "https://image.tmdb.org/t/p/w500/6Kn6qW3an3DkPl3MahWemTzrjCt.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/jcgUjx1QcupGzjntTVlnQ15lHqy.jpg",
         backdrop: "https://image.tmdb.org/t/p/w1280/6Kn6qW3an3DkPl3MahWemTzrjCt.jpg",
         aestheticNote: "Golden autumn fields contrasted against industrial pitch-black tunnels.",
       },
@@ -430,7 +430,7 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 7.7,
         overview:
           "An aspiring young writer becomes entangled with an enigmatic, wealthy Gatsby-like figure harboring a sinister secret past.",
-        poster: "https://image.tmdb.org/t/p/w500/qQEt2FqF8McryFBNX30dyDJKiEK.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/kXiF80o74fE9gf3Utf9moAI7ar0.jpg",
         backdrop: "https://image.tmdb.org/t/p/w1280/qQEt2FqF8McryFBNX30dyDJKiEK.jpg",
         aestheticNote: "Miles Davis trumpets scoring a solitary naked dance against the orange border twilight.",
       },
@@ -508,8 +508,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.5,
         overview:
           "A poor village under assault by ruthless bandits recruits seven masterless samurai for protection in Kurosawa's kinetic multicamera masterwork.",
-        poster: "https://image.tmdb.org/t/p/w500/8mFvhS079vI7jUe9Vq3G23Fh91u.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/8k04n8Hj06bkW48vYw2Xyq1k6F4.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/lOMGc8bnSwQhS4XyE1S99uH8NXf.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/qvZ91FwMq6O47VViAr8vZNQz3WI.jpg",
         aestheticNote: "Torrential downpours, telephoto lens flattening, and visceral mud combat.",
       },
       {
@@ -522,8 +522,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.2,
         overview:
           "An elderly provincial couple visit their busy adult children in Tokyo, discovering that familial bonds have subtly eroded beneath modern urban indifference.",
-        poster: "https://image.tmdb.org/t/p/w500/1X7q31Z9w9iWqU3c3h9uG0r5q7n.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/1X7q31Z9w9iWqU3c3h9uG0r5q7n.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/g2YbTYKpY7N2yDSk7BfXZ18I5QV.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/jLq0ol1f0ZKXni9R9GsPBcyPrNN.jpg",
         aestheticNote: "The static 50mm tatami-level camera, direct-to-lens eyelines, and pillow shots.",
       },
       {
@@ -536,8 +536,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.4,
         overview:
           "An executive at a Yokohama shoe company faces ruin when extortionists kidnap his chauffeur's son by mistake. A razor-sharp vertical study of moral class warfare.",
-        poster: "",
-        backdrop: "https://image.tmdb.org/t/p/w1280/5n3j1sL4d5R6zY7j6f8g9h1k4k7.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/tgNjemQPG96uIezpiUiXFcer5ga.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/i1NjlccZcuqbgDCS92RHdhEnx59.jpg",
         aestheticNote: "Meticulous widescreen Tohoscope staging and colored smokestack procedural editing.",
       },
     ],
@@ -575,8 +575,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.2,
         overview:
           "A stage actress who has suddenly gone mute retreats to an isolated seaside cottage with a devoted nurse, where their psyches begin to terrifyingly merge.",
-        poster: "https://image.tmdb.org/t/p/w500/bdgaCpdodKz3wRz5t6y7u8v9w0.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/bdgaCpdodKz3wRz5t6y7u8v9w0.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/cl0HEZT8UfzLqaMrYTvGNHOfPYj.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/amr72SENYz7AM4Hq5WBXxFBJEY6.jpg",
         aestheticNote: "Sven Nykvist's stark dual lighting and the radical burning celluloid rupture.",
       },
       {
@@ -589,8 +589,8 @@ const ARCHIVE_MOVEMENTS: ProjectionMovement[] = [
         rating: 8.2,
         overview:
           "A guide leads a writer and a scientist through the metaphysical dangers of the post-apocalyptic 'Zone' to find a room where one's deepest desires come true.",
-        poster: "https://image.tmdb.org/t/p/w500/lUEjMrEGnj75E5n20Y5TqB6lGf0.jpg",
-        backdrop: "https://image.tmdb.org/t/p/w1280/k6vN6oJ92r2L8f4d9J7h2q0q6v5.jpg",
+        poster: "https://image.tmdb.org/t/p/w500/1qhOyf5C4s9ZdvY8d5JDx9DFMeT.jpg",
+        backdrop: "https://image.tmdb.org/t/p/w1280/6yrbWzzrPp7pwz6zHdifspJk8t3.jpg",
         aestheticNote: "Slow-drip tracking shots across submerged artifacts and sepia-to-color transition.",
       },
     ],
@@ -616,7 +616,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "High and Low",
     year: "1963",
     director: "Akira Kurosawa",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/tgNjemQPG96uIezpiUiXFcer5ga.jpg",
     overview: "An executive at a Yokohama shoe company faces ruin when extortionists kidnap his chauffeur's son by mistake. A vertical study of moral class warfare.",
     curatorInsight: "Kurosawa's Tohoscope staging visually divides Yokohama between Olympian hilltop luxury and hellish drug dens.",
   },
@@ -625,7 +625,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "Cure",
     year: "1997",
     director: "Kiyoshi Kurosawa",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/yTRrqIGusJuzG5Pe3iFQTnHg1Ps.jpg",
     overview: "A wave of grisly murders is committed by ordinary citizens with an 'X' carved into their victims' throats, all linked to an amnesiac drifter.",
     curatorInsight: "A hypnotic, deeply terrifying masterclass in sound design and ambient existential dread. Bong Joon-ho's favorite film.",
   },
@@ -634,7 +634,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "La Haine",
     year: "1995",
     director: "Mathieu Kassovitz",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/OHdz4GxlkcdLubyo7bSoIBkibu.jpg",
     overview: "24 relentless hours in the lives of three young men in the Paris suburbs after a violent riot. A ticking time-bomb about social gravity.",
     curatorInsight: "Pierre Aïm's crisp black-and-white cinematography and the iconic rooftop DJ cut scratching KRS-One with Édith Piaf.",
   },
@@ -643,7 +643,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "Super Deluxe",
     year: "2019",
     director: "Thiagarajan Kumararaja",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/rTsYDdFWyw87CTk4YgJO6nYmVcJ.jpg",
     overview: "Four disparate lives intersect in Chennai: an unfaithful wife, an estranged transgender parent, a disillusioned priest, and teenagers watching porn.",
     curatorInsight: "A fearless philosophical hyper-narrative exploring morality, alien contact, and cosmic absurdity in Tamil cinema.",
   },
@@ -652,7 +652,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "The Battle of Algiers",
     year: "1966",
     director: "Gillo Pontecorvo",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/2p3AFtOHFvP6OeVMqlnL1zLKOqL.jpg",
     overview: "A gripping reenactment of the Algerian struggle for independence from French colonial rule in the winding maze of the Casbah.",
     curatorInsight: "Marcello Gatti's high-contrast newsreel grain was so convincing that American theaters posted disclaimers that zero documentary footage was used.",
   },
@@ -661,7 +661,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "Yi Yi",
     year: "2000",
     director: "Edward Yang",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/mR8dSQZI8X6Z1NClJhFrtJp636z.jpg",
     overview: "A tender, monumental portrait of a middle-class Taiwanese family navigating love, mid-life regrets, and childhood across three generations.",
     curatorInsight: "Yang's gentle 8-year-old protagonist Yang-Yang takes photos of people's backs 'to show them what they cannot see.'",
   },
@@ -670,7 +670,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "A Separation",
     year: "2011",
     director: "Asghar Farhadi",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/xQadpnoLokxzN3hRpCPbBGpxsiz.jpg",
     overview: "A married couple faced with a difficult decision to leave Iran or stay to care for an ailing parent spark a chain reaction of ethical dilemmas.",
     curatorInsight: "A Hitchcockian moral thriller constructed entirely around domestic courtrooms and conflicting human dignity.",
   },
@@ -679,7 +679,7 @@ const DEEP_CUTS_ARCHIVE: DeepCutEntry[] = [
     title: "City of God",
     year: "2002",
     director: "Fernando Meirelles",
-    poster: "",
+    poster: "https://image.tmdb.org/t/p/w500/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg",
     overview: "Two boys growing up in a violent Rio de Janeiro favela take different paths: one becomes a photographer, the other a ruthless drug kingpin.",
     curatorInsight: "César Charlone's blistering sun-drenched palette and Daniel Rezende's rhythmic syncopated editing redefined 21st-century action cinema.",
   },
@@ -1226,6 +1226,13 @@ function Home() {
             ...prev,
             [id]: { poster, backdrop },
           }));
+          if (poster) {
+            setFailedPosters((prev) => {
+              const next = new Set(prev);
+              next.delete(id);
+              return next;
+            });
+          }
         })
         .catch(() => {
           setMovieArtworks((prev) => ({ ...prev, [id]: { poster: null, backdrop: null } }));
@@ -1251,7 +1258,7 @@ function Home() {
         title: dc.title,
         year: dc.year,
         director: dc.director || curated?.director || "Unknown Master",
-        poster: dc.poster || "",
+        poster: dc.poster || curated?.poster || "",
         overview: dc.overview || curated?.overview || "An under-seen masterwork from the global archive.",
         curatorInsight:
           curated?.curatorInsight ||
@@ -1260,7 +1267,7 @@ function Home() {
     }
 
     for (const entry of DEEP_CUTS_ARCHIVE) {
-      pushEntry({ ...entry, poster: "" });
+      pushEntry({ ...entry });
     }
 
     return combined;
@@ -1309,8 +1316,17 @@ function Home() {
     };
   }, [activeDeepCut?.id, deepArtwork]);
 
-  const activeDeepPoster =
-    deepArtwork[activeDeepCut?.id ?? -1]?.poster || activeDeepCut?.poster || null;
+  const rawDeepPoster =
+    deepArtwork[activeDeepCut?.id ?? -1]?.poster ||
+    activeDeepCut?.poster ||
+    (activeDeepCut as any)?.poster_path ||
+    null;
+
+  const activeDeepPoster = rawDeepPoster
+    ? rawDeepPoster.startsWith("http")
+      ? rawDeepPoster
+      : `https://image.tmdb.org/t/p/w500${rawDeepPoster.startsWith("/") ? rawDeepPoster : `/${rawDeepPoster}`}`
+    : null;
 
   const unearthAnotherDeepCut = () => {
     setDeepCutIdx((prev) => (prev + 1) % deepCutsPool.length);
@@ -2158,14 +2174,18 @@ function Home() {
                 <div className="relative w-full max-w-md h-[400px] flex items-center justify-center">
                   {currentMovement.films.map((film, fIdx) => {
                     const offset = (fIdx - activeFilmIndex + currentMovement.films.length) % currentMovement.films.length;
-                    const filmPoster =
+                    const rawPoster =
                       movieArtworks[film.id]?.poster ||
-                      (film.poster
-                        ? film.poster.startsWith("http")
-                          ? film.poster.replace(/\/w\d+\//, "/w500/")
-                          : `https://image.tmdb.org/t/p/w500${film.poster.startsWith("/") ? film.poster : `/${film.poster}`}`
-                        : null);
-                    const isPosterMissing = failedPosters.has(film.id) || !filmPoster;
+                      film.poster ||
+                      (film as any).poster_path ||
+                      null;
+                    const filmPoster = rawPoster
+                      ? rawPoster.startsWith("http")
+                        ? rawPoster.replace(/\/w\d+\//, "/w500/")
+                        : `https://image.tmdb.org/t/p/w500${rawPoster.startsWith("/") ? rawPoster : `/${rawPoster}`}`
+                      : null;
+                    const hasValidArtwork = Boolean(movieArtworks[film.id]?.poster);
+                    const isPosterMissing = !filmPoster || (!hasValidArtwork && failedPosters.has(film.id));
 
                     let transformClass = "scale-100 z-30 translate-x-0 shadow-2xl opacity-100";
                     if (offset === 1) {
